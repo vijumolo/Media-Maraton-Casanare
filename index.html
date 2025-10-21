@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCT. Resultados Media Maratón Casanare (MMC)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800 bg-gradient-to-br from-teal-50 to-cyan-100">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-teal-800">TCT. Resultados Media Maratón Casanare (MMC)</h1>
+            <p class="text-teal-600 mt-2">Edición Aguazul 2025 (Datos Actualizados)</p>
+        </header>
+
+        <!-- Sección de Filtros -->
+        <div class="bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+                <div>
+                    <label for="filtro-genero" class="block text-sm font-medium text-gray-700 mb-1">Género</label>
+                    <select id="filtro-genero" class="w-full p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+                        <option value="todos">Todos</option>
+                        <option value="Dama">Damas</option>
+                        <option value="Hombre">Hombres</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filtro-categoria" class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+                    <select id="filtro-categoria" class="w-full p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+                        <option value="todas">Todas las categorías</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filtro-nombre" class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+                    <input type="text" id="filtro-nombre" placeholder="Buscar por nombre..." class="w-full p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+                </div>
+                <div>
+                    <label for="filtro-dorsal" class="block text-sm font-medium text-gray-700 mb-1">Dorsal</label>
+                    <input type="text" id="filtro-dorsal" placeholder="Buscar por dorsal..." class="w-full p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+                </div>
+                <div>
+                    <label for="filtro-ciudad" class="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
+                    <select id="filtro-ciudad" class="w-full p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+                        <option value="todas">Todas las ciudades</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filtro-orden" class="block text-sm font-medium text-gray-700 mb-1">Ordenar por</label>
+                    <select id="filtro-orden" class="w-full p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+                        <option value="puesto">Puesto (General)</option>
+                        <option value="categoria">Categoría y Puesto</option>
+                    </select>
+                </div>
+            </div>
+             <div class="mt-6 text-center">
+                <button id="reset-filters" class="bg-teal-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-teal-700 transition-all duration-300 transform hover:scale-105">
+                    Limpiar Filtros
+                </button>
+            </div>
+        </div>
+
+        <!-- Sección de Resultados -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+             <div class="p-4 border-b bg-gray-50">
+                <p id="contador-resultados" class="text-sm text-gray-600 font-medium"></p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-600">
+                    <thead class="text-xs text-teal-800 uppercase bg-teal-100">
+                        <tr>
+                            <th scope="col" class="px-6 py-3">Puesto</th>
+                            <th scope="col" class="px-6 py-3">Dorsal</th>
+                            <th scope="col" class="px-6 py-3">Nombre</th>
+                             <th scope="col" class="px-6 py-3">Género</th>
+                            <th scope="col" class="px-6 py-3">Ciudad</th>
+                            <th scope="col" class="px-6 py-3">Categoría</th>
+                            <th scope="col" class="px-6 py-3">Tiempo</th>
+                            <th scope="col" class="px-6 py-3">Ritmo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-resultados">
+                        <!-- Los datos se insertarán aquí con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="no-results" class="hidden text-center p-8 text-gray-500">
+                <p>No se encontraron resultados que coincidan con los filtros seleccionados.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // --- 1. PROCESAMIENTO DE DATOS DEL NUEVO PDF ---
+        
+        // Datos extraídos del PDF "GENERAL GLOBAL_Genero.pdf"
+        const rawData = `
+1,59,ELIAN JOSE GUALDRON UNDA,Yopal,Hombres,2k,0:06:30,3:15 Min/km
+2,68,JUAN JOSÉ GARCÍA BOTIA,Tauramena,Hombres,2k,0:07:18,3:39 Min/km
+3,69,KARLA SOFIA ROJAS HERRERA,Villanueva,Damas,2k,0:07:41,3:50 Min/km
+4,57,DYLAN FABIÁN GOMEZ CARDENAS,Aguazul,Hombres,2k,0:07:57,3:58 Min/km
+5,84,EDWIN FELIPE VERDUGO GUANAY,Aguazul,Hombres,2k,0:08:04,4:02 Min/km
+6,91,JAIME ANDRES VELANDIA SILVA,Aguazul,Hombres,2k,0:08:15,4:07 Min/km
+7,65,JORGE ANDRES CAICEDO,Mani,Hombres,2k,0:08:29,4:14 Min/km
+8,67,JOSE PABLO PEREZ VIANCHA,Yopal,Hombres,2k,0:08:31,4:15 Min/km
+9,51,ANDRES FELIPE CRUZ TORRES,Aguazul,Hombres,2k,0:08:35,4:17 Min/km
+10,58,DYLAN MATHIAS VELOZA VIANCHA,Yopal,Hombres,2k,0:09:21,4:40 Min/km
+11,105,LORD EDRYAN PARRA LOMBANA,Aguazul,Hombres,2k,0:09:23,4:41 Min/km
+12,66,JOSÉ OMAR OSPINA GÓMEZ,Aguazul,Hombres,2k,0:09:23,4:41 Min/km
+13,111,THOMAS AVELLA,Aguazul,Hombres,2k,0:09:47,4:53 Min/km
+14,101,SAMUEL GRANADOS JIMENEZ,Aguazul,Hombres,2k,0:09:51,4:55 Min/km
+15,81,RONAL ALEJANDRO PINTO BERDUGO,Aguazul,Hombres,2k,0:10:51,5:25 Min/km
+16,64,ISABELLA ROJAS MONTESINOS,Aguazul,Damas,2k,0:10:57,5:28 Min/km
+17,74,MARYORELY MESA MONTESINOS,Aguazul,Damas,2k,0:11:00,5:30 Min/km
+18,106,LAUREN CUESTA,Yopal,Damas,2k,0:11:06,5:33 Min/km
+19,80,ALISON SOFIA JIMENEZ MORALES,Aguazul,Damas,2k,0:11:17,5:38 Min/km
+20,79,YURY MAGNOLIA VELANDIA SIGUA,Yopal,Damas,2k,0:11:34,5:47 Min/km
+21,113,EZEQUIEL AGUIRRE CARDENAS,Aguazul,Hombres,2k,0:11:47,5:53 Min/km
+22,70,LIAM SAMUEL HERRERA MARTÍNEZ,Villanueva,Hombres,2k,0:11:48,5:54 Min/km
+23,90,MARIANA SOFIA TORRES MARTINEZ,Yopal,Damas,2k,0:12:08,6:04 Min/km
+24,55,DARIA SALOMÉ CASTELLANOS AVELLA,Mani,Damas,2k,0:12:15,6:07 Min/km
+25,71,LUZ MARINA CASTRO PINZON,Villanueva,Damas,2k,0:13:25,6:42 Min/km
+26,87,THIAGO SAID HUERTAS HERRERA,Villanueva,Hombres,2k,0:14:02,7:01 Min/km
+27,88,BASTIAN DAVID HUERTAS HERRERA,Villanueva,Hombres,2k,0:14:06,7:03 Min/km
+28,100,SANDRA MILENA JIMENEZ MONZO,Aguazul,Damas,2k,0:14:26,7:13 Min/km
+29,62,ETHAN RICARDO RICALDE COLMENARES,Yopal,Hombres,2k,0:16:10,8:05 Min/km
+30,76,RICARDO ALFONSO RICALDE LAVAUD,Yopal,Hombres,2k,0:16:11,8:05 Min/km
+31,54,CLEY ALEXANDRA PEREZ COLMENARES,Yopal,Damas,2k,0:16:14,8:07 Min/km
+32,89,LEIDY MILDRES LEVACO TUMAY,Yopal,Damas,2k,0:16:19,8:09 Min/km
+33,1735,PAOLA HUERTAS,Aguazul,Damas,2k,0:16:31,8:15 Min/km
+34,112,PAOLA LOPEZ,Aguazul,Damas,2k,0:16:31,8:15 Min/km
+35,78,YANITH ZULENY MUNEVAR CRUZ,Aguazul,Damas,2k,0:16:36,8:18 Min/km
+36,73,MARLEN MUNEVAR CRUZ,Aguazul,Damas,2k,0:16:38,8:19 Min/km
+37,1202,JOSE MANUEL GAMBOA MUNOZ,Bogotá,Hombres,5K Abierta (15+),0:16:42,3:20 Min/km
+38,1769,YESID GÓMEZ,Tamara,Hombres,5K Abierta (15+),0:16:42,3:20 Min/km
+39,1762,YEISSON ANDRES SIMBAQUEBA RODRIGUEZ,Yopal,Hombres,5K Abierta (15+),0:16:49,3:21 Min/km
+40,1756,WILSON PEDRIZA,Yopal,Hombres,5K Abierta (15+),0:16:55,3:23 Min/km
+41,1744,REITLER ANDRES PARALES VELAZCO,Aguazul,Hombres,5K Abierta (15+),0:17:53,3:34 Min/km
+42,77,SOFIA ALMANZA SANCHEZ,Aguazul,Damas,2k,0:16:59,8:29 Min/km
+43,72,ROSALBA VANEGAS,Aguazul,Damas,2k,0:17:08,8:34 Min/km
+44,75,MARIA ALEJANDRA VARGAS CASTRO,Aguazul,Damas,2k,0:17:13,8:36 Min/km
+45,96,OSCAR JAVIER VERA ROJAS,Aguazul,Hombres,2k,0:17:14,8:37 Min/km
+46,1832,XIMENA VELANDIA GRANADOS,Yopal,Damas,2k,0:17:38,8:49 Min/km
+47,1615,CAMILO TRUJILLO CAMACHO,Granada meta,Hombres,5K Abierta (15+),0:18:39,3:43 Min/km
+48,1632,DAIRO JOSE SILVA GUANARO,Yopal,Hombres,5K Abierta (15+),0:18:40,3:44 Min/km
+49,97,MARÍA JOSÉ GÓMEZ VELANDIA,Yopal,Damas,2k,0:18:42,9:21 Min/km
+50,1809,JUAN DAVID MARTINEZ VARGAS,Yopal,Hombres,5K Abierta (15+),0:18:48,3:45 Min/km
+51,1683,JULIO CESAR ROJAS NIEVES,Paz de Ariporo,Hombres,5K Abierta (15+),0:19:14,3:50 Min/km
+52,698,LAURA VALENTINA ALVAREZ BALAGUERA,Duitama,Damas,5K Abierta (15+),0:19:18,3:51 Min/km
+53,1631,CRISTIAN DAVID BEDOYA CASTRO,El Carmen de Viboral,Hombres,5K Abierta (15+),0:19:19,3:51 Min/km
+54,1806,JEAN CARLOS BRICEÑO PARALES,Yopal,Hombres,5K Abierta (15+),0:19:29,3:53 Min/km
+55,107,ROBINZON GONZALEZ NIÑO,Aguazul,Hombres,2k,0:19:47,9:53 Min/km
+56,108,DEISY VIVIANA GONZALEZ DIAZ,Aguazul,Damas,2k,0:19:48,9:54 Min/km
+57,1689,KAROL IVONNE VELANDIA CARVAJAL,Yopal,Damas,5K Abierta (15+),0:20:19,4:03 Min/km
+58,98,ESTEFANY CASTAÑO,Yopal,Damas,2k,0:20:59,10:29 Min/km
+59,110,PAOLA TABARES,Aguazul,Damas,2k,0:22:25,11:12 Min/km
+60,109,FREDY GERARDO AVELLA CORREA,Aguazul,Hombres,2k,0:22:27,11:13 Min/km
+61,1791,ALEXANDRA RODRÍGUEZ DÍAZ,Aguazul,Damas,5K Abierta (15+),0:22:43,4:32 Min/km
+62,1793,YOBANNY HERNADEZ,Aguazul,Hombres,5K Abierta (15+),0:22:43,4:32 Min/km
+63,1844,LEYDI NATALIA BARÓN BOHÓRQUEZ,Tunja,Damas,5K Abierta (15+),0:23:23,4:40 Min/km
+64,1855,WILFRAN SANTIAGO PEREZ CABALLERO,aguazul,Hombres,5K Abierta (15+),0:23:32,4:42 Min/km
+65,1602,ALFONSO ZAMBRANO PINILLA,Aguazul,Hombres,5K Abierta (15+),0:24:01,4:48 Min/km
+66,1724,MÓNICA ALEJANDRA PEÑA ZAMBRANO,Aguazul,Damas,5K Abierta (15+),0:24:06,4:49 Min/km
+67,1922,ADRIAN FELIPE HERNANDEZ CASTRO,Aguazul,Hombres,5K Abierta (15+),0:24:35,4:55 Min/km
+68,1692,LAURA MARCELA JIMÉNEZ BETANCOURT,Pore,Damas,5K Abierta (15+),0:24:44,4:56 Min/km
+69,1808,INGRID YAKELINE CHAPARRO BELL,Yopal,Damas,5K Abierta (15+),0:25:16,5:03 Min/km
+70,1627,CLAUDIA ASTRID ARIAS BONILLA,Puerto Carreño,Damas,5K Abierta (15+),0:25:17,5:03 Min/km
+71,1798,DARWIN DULCEY DIAZ,Bucaramanga,Hombres,5K Abierta (15+),0:25:31,5:06 Min/km
+72,1610,ANDRES FERNANDO POSSO GONZALEZ,Bogotá,Hombres,5K Abierta (15+),0:25:36,5:07 Min/km
+73,1616,CAMILO BERNAL,Aguazul,Hombres,5K Abierta (15+),0:25:40,5:08 Min/km
+74,1737,RAFAEL EDUARDO RODRIGUEZ,Yopal,Hombres,5K Abierta (15+),0:26:14,5:14 Min/km
+75,461,MABEL CAROLINA MOLANO GOMEZ,Sogamoso,Damas,5K Abierta (15+),0:26:49,5:21 Min/km
+76,1905,HEYDER YESID PULIDO BENITEZ,Aguazul,Hombres,5K Abierta (15+),0:26:54,5:22 Min/km
+77,1719,MARIANA CASTELLANOS,Villavicencio,Damas,5K Abierta (15+),0:26:59,5:23 Min/km
+78,1705,LUIS EDUARDO ROMERO CAYACHOA,Yopal,Hombres,5K Abierta (15+),0:27:10,5:26 Min/km
+79,1915,HELI FERNANDO CAMACHO CAICEDO,Aguazul,Hombres,5K Abierta (15+),0:27:12,5:26 Min/km
+80,1723,MAYKEHT DAYANA VEJARANO IBÁÑEZ,Aguazul,Damas,5K Abierta (15+),0:27:14,5:26 Min/km
+81,1170,HENRY CASTRO ECHEVERRÍA,Aguazul,Hombres,5K Abierta (15+),0:27:51,5:34 Min/km
+82,1927,REITLER ANDRES PARRALES,Aguazul,Hombres,5K Abierta (15+),0:27:53,5:34 Min/km
+83,1923,ISMAEL AGUIRRE CARDENAS,Aguazul,Hombres,5K Abierta (15+),0:28:06,5:37 Min/km
+84,1691,KELYS ARIZA,Villavicencio,Damas,5K Abierta (15+),0:28:06,5:37 Min/km
+85,1811,MARTIN ROMERO DÍAZ,Aguazul,Hombres,5K Abierta (15+),0:28:16,5:39 Min/km
+86,1708,MAGDA YADIRA CASTAÑEDA RODRÍGUEZ,Pajarito,Damas,5K Abierta (15+),0:28:19,5:39 Min/km
+87,1697,LINA FERNANDA CARDENAS AVELLA,Aguazul,Damas,5K Abierta (15+),0:28:26,5:41 Min/km
+88,1656,GABRIEL ROLDÁN,Restrepo Meta,Hombres,5K Abierta (15+),0:28:31,5:42 Min/km
+89,1680,JUAN CARLOS BARRERA,Aguazul,Hombres,5K Abierta (15+),0:28:43,5:44 Min/km
+90,1707,LUIS FRANCISCO LÓPEZ RODRÍGUEZ,Aguazul,Hombres,5K Abierta (15+),0:28:44,5:44 Min/km
+91,1740,RUTH MELBY SANCHEZ SOSA,Tunja,Damas,5K Abierta (15+),0:28:55,5:47 Min/km
+92,1688,KAROL FERNANDA PIÑEROS MERINO,Monterrey,Damas,5K Abierta (15+),0:28:55,5:47 Min/km
+93,1617,CARLOS ANDRÉS ALMANZA RINCON,Aguazul,Hombres,5K Abierta (15+),0:29:09,5:49 Min/km
+94,1620,CARLOS YESID MORALES ROMERO,Monterrey,Hombres,5K Abierta (15+),0:29:14,5:50 Min/km
+95,1639,DIANA CAROLINA ORJUELA,Monterrey,Damas,5K Abierta (15+),0:29:21,5:52 Min/km
+96,1845,JAIME ENRIQUE VARGAS DIAZ,aguazul,Hombres,5K Abierta (15+),0:29:21,5:52 Min/km
+97,1840,KEVIN EDUARDO ROSAS ESPITIA,Paz de Ariporo,Hombres,5K Abierta (15+),0:29:56,5:59 Min/km
+98,1841,NATHALI FLOREZ TARACHE,Paz de ariporo,Damas,5K Abierta (15+),0:29:56,5:59 Min/km
+99,1644,DORA ALBA CÁRDENAS GARZON,Gacheta,Damas,5K Abierta (15+),0:29:58,5:59 Min/km
+100,1862,ELKIN GUERRERO,Aguazul,Hombres,5K Abierta (15+),0:29:59,5:59 Min/km
+101,1622,CESAR AUGUSTO MARTINEZ SANDOVAL,Aguazul,Hombres,5K Abierta (15+),0:29:59,5:59 Min/km
+102,1863,FABIANA GUERRERO,Aguazul,Damas,5K Abierta (15+),0:30:01,6:00 Min/km
+103,1675,JHAIR CABALLERO,Aguazul,Hombres,5K Abierta (15+),0:30:05,6:01 Min/km
+104,1693,LEIDY ACOSTA,Paz de ariporo,Damas,5K Abierta (15+),0:30:06,6:01 Min/km
+105,1779,ZULAY ADRIANA SIERRA HERNANDEZ,Aguazul,Damas,5K Abierta (15+),0:30:09,6:01 Min/km
+106,1768,YERSON HOLGUIN,Paz de ariporo,Hombres,5K Abierta (15+),0:30:10,6:02 Min/km
+107,1853,EDWIN ALEXIS FRANCO VELASQUEZ,Aguazul,Hombres,5K Abierta (15+),0:30:14,6:02 Min/km
+108,1702,LUIS BERNAL VARGAS,Aguazul,Hombres,5K Abierta (15+),0:30:15,6:03 Min/km
+109,1893,CARLOS JAVIER CERVERA SALCEDO,Yopal,Hombres,5K Abierta (15+),0:30:15,6:03 Min/km
+110,1734,OSCAR FABIÁN GÓMEZ ROJAS,Aguazul,Hombres,5K Abierta (15+),0:30:30,6:06 Min/km
+111,1799,MARTHA JUDITH MOLINA PINTO,Aguazul,Damas,5K Abierta (15+),0:30:38,6:07 Min/km
+112,1665,HUGO MAURICIO SUÁREZ RINCÓN,Tunja,Hombres,5K Abierta (15+),0:30:42,6:08 Min/km
+113,1818,KAREN LIZBETH MENDEZ MUÑOZ,Aguazul,Damas,5K Abierta (15+),0:30:44,6:08 Min/km
+114,1712,MARIA ANGELICA BAUTISTA SIERRA,El Carmen de Viboral,Damas,5K Abierta (15+),0:30:46,6:09 Min/km
+115,1861,NATALY MONROY,Yopal,Damas,5K Abierta (15+),0:30:47,6:09 Min/km
+116,1873,JUAN SEBASTIÁN AMESQUITA GALINDO,Yopal,Hombres,5K Abierta (15+),0:30:48,6:09 Min/km
+117,1613,CAMILA ALEJANDRA RIAÑO HENAO,Sogamoso,Damas,5K Abierta (15+),0:31:03,6:12 Min/km
+118,1666,INGRID RODRÍGUEZ,Yopal,Damas,5K Abierta (15+),0:31:07,6:13 Min/km
+119,1803,DIANA SOFÍA FUENTES RODRIGUEZ,Sogamoso,Damas,5K Abierta (15+),0:31:13,6:14 Min/km
+120,1898,ELKIN DARIO ORREGO VASQUEZ,Yopal,Hombres,5K Abierta (15+),0:31:14,6:14 Min/km
+121,1792,MARCOS CARDENAS,Aguazul,Hombres,5K Abierta (15+),0:31:18,6:15 Min/km
+122,1733,OLGA LUCIA ROJAS LOPEZ,Iza,Damas,5K Abierta (15+),0:31:21,6:16 Min/km
+123,1864,WILMER FALCAO CUELLAR VARGAS,Aguazul,Hombres,5K Abierta (15+),0:31:21,6:16 Min/km
+124,1902,JULIED KAROLINA FRÍAS GALLO,Yopal,Damas,5K Abierta (15+),0:31:24,6:16 Min/km
+125,1667,ISMENIA RIVERA GARCIA,Mani,Damas,5K Abierta (15+),0:31:41,6:20 Min/km
+126,1637,DERLY JULIETT PINEDA SANABRIA,Aguazul,Damas,5K Abierta (15+),0:31:42,6:20 Min/km
+127,1852,GICELA VEGA,Yopal,Damas,5K Abierta (15+),0:31:42,6:20 Min/km
+128,1874,TATIANA OSPINA,Aguazul,Damas,5K Abierta (15+),0:31:43,6:20 Min/km
+129,1612,BRENDA PARRA,Mani,Damas,5K Abierta (15+),0:31:43,6:20 Min/km
+130,1728,NERCY YAZMIN MUÑOZ SOGAMOSO,Paz de Ariporo,Damas,5K Abierta (15+),0:31:45,6:21 Min/km
+131,1722,MAYDI CRISTINA MUÑOZ NAVAS,Aguazul,Damas,5K Abierta (15+),0:31:46,6:21 Min/km
+132,1741,SALOME BERNAL,Aguazul,Damas,5K Abierta (15+),0:31:50,6:22 Min/km
+133,1600,ALECSA FERNANDA HENAO HENAO,Yopal,Damas,5K Abierta (15+),0:31:56,6:23 Min/km
+134,1749,SULMA LILIANA PEDRAZA LOPEZ,Aguazul,Damas,5K Abierta (15+),0:32:17,6:27 Min/km
+135,1788,ARIEL ALEXANDER CALDERON ROSAS,Aguazul,Hombres,5K Abierta (15+),0:32:21,6:28 Min/km
+136,1896,OMAIRA KATERIN CEPEDA BARRERA,Yopal,Damas,5K Abierta (15+),0:32:22,6:28 Min/km
+137,1904,BRENDA NICOLE SUAREZ FLOREZ,Aguazul,Damas,5K Abierta (15+),0:32:25,6:29 Min/km
+138,1607,ANAYIBE LEGUIZAMON,Aguazul,Damas,5K Abierta (15+),0:32:26,6:29 Min/km
+139,1748,STEFANY VEGA,Aguazul,Damas,5K Abierta (15+),0:32:29,6:29 Min/km
+140,1668,IVAN EDUARDO TUTA BALLESTEROS,Aguazul,Hombres,5K Abierta (15+),0:32:32,6:30 Min/km
+141,1815,FABIAN LEONARDO CARREÑO PONGUTA,Yopal,Hombres,5K Abierta (15+),0:33:07,6:37 Min/km
+142,1839,NATALY ANDREA PADILLA CANTOR,Aguazul,Damas,5K Abierta (15+),0:33:13,6:38 Min/km
+143,1713,MARIA CAMILA OCAMPO TORRES,Monterrey,Damas,5K Abierta (15+),0:33:13,6:38 Min/km
+144,1916,SAMUEL DAVID CAMACHO LIZARAZO,Aguazul,Hombres,5K Abierta (15+),0:33:29,6:41 Min/km
+145,1903,ERIKA ESTRADA,Yopal,Damas,5K Abierta (15+),0:33:34,6:42 Min/km
+146,503,NAIR PINTO TORRES,Paipa,Hombres,10K Abierta (15-39),0:33:35,3:21 Min/km
+147,1642,DIEGO ALEJANDRO ÁLVAREZ VARGAS,Villanueva,Hombres,5K Abierta (15+),0:33:38,6:43 Min/km
+148,1725,MÓNICA ANDREA ROCHA MORA,Villanueva,Damas,5K Abierta (15+),0:33:38,6:43 Min/km
+149,1775,YOVANNY ARBEY BERNAL HINOJOSA,Aguazul,Hombres,5K Abierta (15+),0:33:47,6:45 Min/km
+150,1684,JULIO CESAR RIVERA RODRÍGUEZ,Pajarito,Hombres,5K Abierta (15+),0:33:57,6:47 Min/km
+151,494,YESID DUBAN CAMARGO CAMARGO,Paipa,Hombres,10K Abierta (15-39),0:34:09,3:24 Min/km
+152,1739,RUBY CHAPARRO,Aguazul,Damas,5K Abierta (15+),0:34:10,6:50 Min/km
+153,1625,CINDY PAMELA QUINTERO CORREDOR,Yopal,Damas,5K Abierta (15+),0:34:10,6:50 Min/km
+154,1698,LINA MARCELA SANTAMARIA MOGOLLON,Aguazul,Damas,5K Abierta (15+),0:34:24,6:52 Min/km
+155,1638,DIANA ABRIL,Aguazul,Damas,5K Abierta (15+),0:34:31,6:54 Min/km
+156,1647,ELDA SENAIDA SÁNCHEZ GALVIS,Puerto Lopez,Damas,5K Abierta (15+),0:34:39,6:55 Min/km
+157,1877,WILSON ELIAN RODRIGUEZ BORRERO,Aguazul,Hombres,5K Abierta (15+),0:34:39,6:55 Min/km
+158,1718,MARIAN ISABELLA MIRANDA ACEVEDO,PAJARITO,Damas,5K Abierta (15+),0:34:40,6:56 Min/km
+159,1900,NALDIS ROCIO GONZALEZ MARTINEZ,Yopal,Damas,5K Abierta (15+),0:34:43,6:56 Min/km
+160,1659,GLORIA ESTEFANIA MONSALVE SÁNCHEZ,Pajarito,Damas,5K Abierta (15+),0:34:49,6:57 Min/km
+161,1677,JONATHAN STEVEN OROZCO VARGAS,Aguazul,Hombres,5K Abierta (15+),0:34:51,6:58 Min/km
+162,1703,LUIS ALEJANDRO MONSALVE PARRADO,Puerto López,Hombres,5K Abierta (15+),0:34:56,6:59 Min/km
+163,1738,RUBÉN FERNANDO JIMÉNEZ DUEÑAS,Aguazul,Hombres,5K Abierta (15+),0:35:01,7:00 Min/km
+164,1732,NURY YESSENIA HERNÁNDEZ LÓPEZ,Aguazul,Damas,5K Abierta (15+),0:35:06,7:01 Min/km
+165,1671,JEIMMY FERNANDEZ SARMIENTO,Tunja,Damas,5K Abierta (15+),0:35:10,7:02 Min/km
+166,1773,KAROL JULIANA PRIETO,Bogotá,Hombres,5K Abierta (15+),0:35:23,7:04 Min/km
+167,1760,YEIDI YASMIN DÍAZ ALFONSO,Aguazul,Damas,5K Abierta (15+),0:35:25,7:05 Min/km
+168,1784,HAINNER STEVEN MARTÍNEZ,Aguazul,Hombres,5K Abierta (15+),0:35:25,7:05 Min/km
+169,1716,MARIA ESPERANZA DIAZ,Aguazul,Damas,5K Abierta (15+),0:35:29,7:05 Min/km
+170,1661,HAIDY LORENA CEPEDA MUNEVAR,Aguazul,Damas,5K Abierta (15+),0:35:31,7:06 Min/km
+171,1736,PEDRO JOSE LEMUS,Aguazul,Hombres,5K Abierta (15+),0:35:32,7:06 Min/km
+172,1701,LORENA CASTRO GUTIERREZ,Mani,Damas,5K Abierta (15+),0:35:35,7:07 Min/km
+173,1672,JENNY ROJAS,Yopal,Damas,5K Abierta (15+),0:35:55,7:11 Min/km
+174,1783,DANIEL ANDRES OSPINO BENITEZ,aguazul,Hombres,5K Abierta (15+),0:35:56,7:11 Min/km
+175,1782,ANDREA PEREZ,Aguazul,Damas,5K Abierta (15+),0:35:57,7:11 Min/km
+176,1757,XIMENA CHAPARRO CORREDOR,Tauramena,Damas,5K Abierta (15+),0:36:00,7:12 Min/km
+177,1913,ALVARO ANDRES MORA SUAREZ,Aguazul,Hombres,5K Abierta (15+),0:36:01,7:12 Min/km
+178,1601,ALEJANDRA NARANJO,Aguazul,Damas,5K Abierta (15+),0:36:04,7:12 Min/km
+179,1890,NELCY PEREZ AGUILAR,Yopal,Damas,5K Abierta (15+),0:36:05,7:13 Min/km
+180,1709,MAIRA ALEJANDRA ROMERO LARA,Pore,Damas,5K Abierta (15+),0:36:06,7:13 Min/km
+181,1796,PAULA ALEJANDRA ZAMBRANO CAMARGO,Sogamoso,Damas,5K Abierta (15+),0:36:08,7:13 Min/km
+182,1795,PAULA ANDREA CAMARGO CASTRO,Sogamoso,Damas,5K Abierta (15+),0:36:11,7:14 Min/km
+183,1729,NORIDA RUBIELA CARO ACOSTA,Monterrey,Damas,5K Abierta (15+),0:36:13,7:14 Min/km
+184,1711,MARIA ACEVEDO RODRIGUEZ,PAJARITO,Damas,5K Abierta (15+),0:36:18,7:15 Min/km
+185,1763,YENSI KATHERINE RAMIREZ HERNANDEZ,Aguazul,Damas,5K Abierta (15+),0:36:18,7:15 Min/km
+186,1857,ANDRÉS PEÑA,Aguazul,Hombres,5K Abierta (15+),0:36:21,7:16 Min/km
+187,1670,JEFFRY DAVID QUINTERO LINARES,Mani,Hombres,5K Abierta (15+),0:36:26,7:17 Min/km
+188,325,GUSTAVO MARTÍNEZ,Aguazul,Hombres,5K Abierta (15+),0:36:37,7:19 Min/km
+189,1800,MONICA LÓPEZ VASQUEZ,Bucaramanga,Damas,5K Abierta (15+),0:36:39,7:19 Min/km
+190,1605,ANA MARGARITA SOSA VIVAS,Aguazul,Damas,5K Abierta (15+),0:36:49,7:21 Min/km
+191,1856,SAMUEL PEÑA,Aguazul,Hombres,5K Abierta (15+),0:36:47,7:21 Min/km
+192,1770,YESSICA KATHERINE PARALES GARCÍA,Villavicencio,Damas,5K Abierta (15+),0:36:53,7:22 Min/km
+193,424,DAVID OSWALDO BARRERA GUZMÁN,Sogamoso,Hombres,10K Abierta (15-39),0:36:55,3:41 Min/km
+194,1888,NINI FERNANDA LEON GOMEZ,Aguazul,Damas,5K Abierta (15+),0:36:55,7:23 Min/km
+195,1669,JAZMIN SAAVEDRA,Yopal,Damas,5K Abierta (15+),0:37:01,7:24 Min/km
+196,1743,SEBASTIAN BRICEÑO SANCHEZ,Yopal,Hombres,5K Abierta (15+),0:37:03,7:24 Min/km
+197,1686,KAREN DAYANA HERRERA CASTRO,Villanueva,Damas,5K Abierta (15+),0:37:04,7:24 Min/km
+198,1907,EDINSON VLADIMIR OLAYA MANCIPE,Aguazul,Hombres,5K Abierta (15+),0:37:09,7:25 Min/km
+199,1731,NUBIA EDITH ARIAS VIVAS,Aguazul,Damas,5K Abierta (15+),0:37:11,7:26 Min/km
+200,1910,FABIAN CAMARGO ZAMBRANO,Aguazul,Hombres,5K Abierta (15+),0:37:12,7:26 Min/km
+201,1894,ZEINY XIOMARA NEIRA RIVAS,Yopal,Damas,5K Abierta (15+),0:37:17,7:27 Min/km
+202,1657,GABRIEL ALEJANDRO CAMACHO LÓPEZ,Aguazul,Hombres,5K Abierta (15+),0:37:23,7:28 Min/km
+203,1603,ALVARO ARANDA RIVEROS,Aguazul,Hombres,5K Abierta (15+),0:37:28,7:29 Min/km
+204,1869,LEIDY KATHERINE CASTRO TORRES,Yopal,Damas,5K Abierta (15+),0:37:34,7:30 Min/km
+205,1812,VALERIA ROMERO DÍAZ,Aguazul,Damas,5K Abierta (15+),0:37:40,7:32 Min/km
+206,1807,NADIA NEGRETTE SANTOS,Yopal,Damas,5K Abierta (15+),0:37:45,7:33 Min/km
+207,1664,HOLMAN DARÍO MARTÍNEZ MENDOZA,Aguazul,Hombres,5K Abierta (15+),0:37:54,7:34 Min/km
+208,1699,LINDA ELIZABETH CARO CARO,Bogotá,Damas,5K Abierta (15+),0:37:57,7:35 Min/km
+209,1755,WILFREDO MURILLO,Aguazul,Hombres,5K Abierta (15+),0:38:09,7:37 Min/km
+210,336,WILSON ENRIQUE ZANGUÑA OCHOA,Paipa,Hombres,10K Master B (51+),0:38:12,3:49 Min/km
+211,1720,MARTHA SOFIA MESA GONZALEZ,Yopal,Damas,5K Abierta (15+),0:38:13,7:38 Min/km
+212,1694,LEIDY MERCHAN,Yopal,Damas,5K Abierta (15+),0:38:16,7:39 Min/km
+213,1919,STEFANY KATERINE RODRIGUEZ AMADO,Bogota,Damas,5K Abierta (15+),0:38:31,7:42 Min/km
+214,1771,YIMI BERNAL,Yopal,Hombres,5K Abierta (15+),0:38:48,7:45 Min/km
+215,1614,CAMILO CACHOPE,Yopal,Hombres,5K Abierta (15+),0:38:57,7:47 Min/km
+216,1758,XIOMARA RODAS CANO,Aguazul,Damas,5K Abierta (15+),0:39:02,7:48 Min/km
+217,1785,MARCELA MOLANO CARDENAS,AGUAZUL,Damas,5K Abierta (15+),0:39:08,7:49 Min/km
+218,1892,LEIDY JOHANA SOLER FANDINO,Yopal,Damas,5K Abierta (15+),0:39:08,7:49 Min/km
+219,1640,DIANA MARIA VARGAS GIL,Restrepo,Damas,5K Abierta (15+),0:39:16,7:51 Min/km
+220,1928,CARLOS GUILLERMO BARRERA SANCHEZ,Aguazul,Hombres,5K Abierta (15+),0:39:18,7:51 Min/km
+221,1787,NATALY DUEÑAS MORENO,Aguazul,Damas,5K Abierta (15+),0:39:19,7:51 Min/km
+222,1929,ISABELLA BARRERA,Aguazul,Damas,5K Abierta (15+),0:39:20,7:52 Min/km
+223,1690,KAROL VALENTINA MORENO PEREZ,Aguazul,Damas,5K Abierta (15+),0:39:22,7:52 Min/km
+224,1804,ANYUMILE RODRIGUEZ ALDAΝΑ,Aguazul,Damas,5K Abierta (15+),0:39:26,7:53 Min/km
+225,319,HIOVAN MAURICIO ORJUELA CHAPARRO,Aguazul,Hombres,10K Master A (40-50),0:39:27,3:56 Min/km
+226,1609,ANDREA MELIZA ROJAS PIRATEQUE,Villavicencio,Damas,5K Abierta (15+),0:39:46,7:57 Min/km
+227,1750,TATIANA NARANJO,Yopal,Damas,5K Abierta (15+),0:39:47,7:57 Min/km
+228,1710,MARCO ALEJANDRO CENTENO HERNANDEZ,Aguazul,Hombres,5K Abierta (15+),0:39:52,7:58 Min/km
+229,1761,YEIMI MARYITH VARGAS SANCHEZ,Villanueva,Damas,5K Abierta (15+),0:39:55,7:59 Min/km
+230,1754,VIVIANA MUNEVAR FONSECA,Aguazul,Damas,5K Abierta (15+),0:39:58,7:59 Min/km
+231,1918,MARIA PAULA CAMACHO LIZARAZO,Aguazul,Damas,5K Abierta (15+),0:39:58,7:59 Min/km
+232,1914,ALEJANDRA NEITA CHAPARRO,Aguazul,Damas,5K Abierta (15+),0:39:59,7:59 Min/km
+233,1696,LIBETH HERNÁNDEZ ALFONSO,Aguazul,Damas,5K Abierta (15+),0:40:06,8:01 Min/km
+234,311,ANDRES FELIPE VEGA DIAZ,Yopal,Hombres,10K Abierta (15-39),0:40:14,4:01 Min/km
+235,1859,SARA XIMENA TORRES VIVAS,Aguazul,Damas,5K Abierta (15+),0:40:22,8:04 Min/km
+236,1781,PATRICIA ROA BENITEZ,Pore,Damas,5K Abierta (15+),0:40:26,8:05 Min/km
+237,1842,ANGELA FABIANA RÍOS RIVEROS,Aguazul,Damas,5K Abierta (15+),0:40:31,8:06 Min/km
+238,1752,VALENTINA LOZANO,Yopal,Damas,5K Abierta (15+),0:40:33,8:06 Min/km
+239,1813,ISABELLA GARZON GÜIZA,Aguazul,Damas,5K Abierta (15+),0:40:33,8:06 Min/km
+240,1886,MARIA FERNANDA RIVEROS CUEVAS,Yopal,Damas,5K Abierta (15+),0:40:50,8:10 Min/km
+241,1650,ESTEFANIA GUTIERREZ BARRERA,Aguazul,Damas,5K Abierta (15+),0:40:50,8:10 Min/km
+242,1714,MARIA CRISTINA TORRES BARON,Aguazul,Damas,5K Abierta (15+),0:40:56,8:11 Min/km
+243,1663,HERNAN AUGUSTO ROJAS RODRIGUEZ,Yopal,Hombres,5K Abierta (15+),0:41:09,8:13 Min/km
+244,1843,ANNETH LISETH LOPEZ BENITEZ,Pore,Damas,5K Abierta (15+),0:41:12,8:14 Min/km
+245,1745,SOFIA BARRERA,Aguazul,Damas,5K Abierta (15+),0:41:13,8:14 Min/km
+246,1805,YEIMY VARGAS,Yopal,Damas,5K Abierta (15+),0:41:15,8:15 Min/km
+247,390,JOHN FREDY MANOSALVA SOLANO,Santa rosa de viterbo,Hombres,10K Master A (40-50),0:41:19,4:07 Min/km
+248,1867,GINESSA STEFFANY ARCHILA BERNAL,Yopal,Damas,5K Abierta (15+),0:41:23,8:16 Min/km
+249,310,ANDRES JUNCA,Chia,Hombres,10K Master A (40-50),0:41:35,4:09 Min/km
+250,1611,BRADLEY JUAN LEONARDO BERMUDEZ BARRERA,Aguazul,Hombres,5K Abierta (15+),0:41:43,8:20 Min/km
+251,1742,SANDRA EDELMIRA RIVERA TAPIAS,Yopal,Damas,5K Abierta (15+),0:41:54,8:22 Min/km
+252,1746,SOFIA CASTRO NIÑO,Aguazul,Damas,5K Abierta (15+),0:42:01,8:24 Min/km
+253,329,ANDRES DAVID PEREZ MOZO,TAURAMENA,Hombres,10K Abierta (15-39),0:42:02,4:12 Min/km
+254,420,ANGÉLICA SOFÍA SALCEDO CHAPARRO,Paipa,Damas,10K Abierta (15-39),0:42:05,4:12 Min/km
+255,1606,ANA MARIA MONTES,Yopal,Damas,5K Abierta (15+),0:42:06,8:25 Min/km
+256,1797,LEONELA CALDERON TRUJILLO,Aguazul,Damas,5K Abierta (15+),0:42:26,8:29 Min/km
+257,1727,NATALY CASTRO,Aguazul,Damas,5K Abierta (15+),0:42:31,8:30 Min/km
+258,1774,YOVANA BERMÚDEZ RAMÍREZ,Aguazul,Damas,5K Abierta (15+),0:42:36,8:31 Min/km
+259,1730,NUBIA BERMÚDEZ RAMÍREZ,Aguazul,Damas,5K Abierta (15+),0:42:41,8:32 Min/km
+260,1653,FABIOLA INOCENCIO,Aguazul,Damas,5K Abierta (15+),0:42:46,8:33 Min/km
+261,1687,KARINA ALEJANDRA LÓPEZ INOCENCIO,Aguazul,Damas,5K Abierta (15+),0:42:54,8:34 Min/km
+262,345,MARLUBY ESMERALDA SANCHEZ SOSA,Tunja,Damas,10K Abierta (15-39),0:42:56,4:17 Min/km
+263,1883,PAULA ANDREA LOPEZ MONZO,Aguazul,Damas,5K Abierta (15+),0:43:02,8:36 Min/km
+264,1695,LEYDI JOHANA ORTIZ MACABARE,Villanueva,Damas,5K Abierta (15+),0:43:09,8:37 Min/km
+265,1619,CARLOS FERNEY GONZALEZ RECALDE,Aguazul,Hombres,5K Abierta (15+),0:43:11,8:38 Min/km
+266,1641,DIEGO MORENO,Yopal,Hombres,5K Abierta (15+),0:43:14,8:38 Min/km
+267,1921,JUAN CARLOS MURILLO GUZMAN,Aguazul,Hombres,5K Abierta (15+),0:43:15,8:39 Min/km
+268,1685,KAREN AMPARO ROJAS RAMÍREZ,Villavicencio,Damas,5K Abierta (15+),0:43:16,8:39 Min/km
+269,413,JHONATAN LAGUADO GONZALEZ,Medellin,Hombres,10K Abierta (15-39),0:43:24,4:20 Min/km
+270,606,CARLOS ALBERTO TARAZONA SANABRIA,Bogotá,Hombres,10K Master A (40-50),0:43:25,4:20 Min/km
+271,1726,MYRIAM NIÑO ROLDAN,Aguazul,Damas,5K Abierta (15+),0:43:31,8:42 Min/km
+272,1751,TERESA AMAYA,Aguazul,Damas,5K Abierta (15+),0:43:35,8:43 Min/km
+273,580,SARA JULIANA MORENO BENITEZ,Sogamoso,Damas,10K Abierta (15-39),0:43:36,4:21 Min/km
+274,1776,YULI FERRUCHO,Yopal,Damas,5K Abierta (15+),0:43:48,8:45 Min/km
+275,1889,SHAIRA OLIVETH MATEUS CUEVAS,Aguazul,Damas,5K Abierta (15+),0:43:50,8:46 Min/km
+276,1814,NEDITH JOHANNA RODRIGUEZ GARZON,Yopal,Damas,5K Abierta (15+),0:43:52,8:46 Min/km
+277,1884,LEIDY CAROLINA CARDENAS MONZO,Aguazul,Damas,5K Abierta (15+),0:43:55,8:47 Min/km
+278,1789,BRENDA VALENTINA CALDERON ROSAS,Aguazul,Damas,5K Abierta (15+),0:43:57,8:47 Min/km
+279,1854,LIZETH DALLERLY RUIZ LADINO,aguazul,Damas,5K Abierta (15+),0:43:59,8:47 Min/km
+280,1790,LYDA YANETH QUEVEDO MELO,Aguazul,Damas,5K Abierta (15+),0:44:05,8:49 Min/km
+281,1885,DANIELA FERNANDA ROJAS PEREZ,Aguazul,Damas,5K Abierta (15+),0:44:30,8:54 Min/km
+282,1875,MARLENY ANDREA BAREÑO VELAZCO,yopal,Damas,5K Abierta (15+),0:44:32,8:54 Min/km
+283,1298,ANDERSON STIVEN CUBIDES AGUILAR,Aguazul,Hombres,10K Abierta (15-39),0:44:36,4:27 Min/km
+284,430,FREDDY ERIBERTO CASTELLANOS TORRES,FUNZA,Hombres,10K Master A (40-50),0:44:36,4:27 Min/km
+285,376,LUIS ANDRES RIVERA,Aguazul,Hombres,10K Abierta (15-39),0:44:51,4:29 Min/km
+286,1777,YURI TATIANA OVALLE CASTRO,Aguazul,Damas,5K Abierta (15+),0:44:59,8:59 Min/km
+287,1759,YASNEIDY MILLAN SANTIAGO,Aguazul,Damas,5K Abierta (15+),0:45:00,9:00 Min/km
+288,1908,SARA VALENTINA VEGA MARTINEZ,Yopal,Damas,5K Abierta (15+),0:45:01,9:00 Min/km
+289,1906,CARLOS FELIPE SUAREZ ZAMORA,Aguazul,Hombres,5K Abierta (15+),0:45:02,9:00 Min/km
+290,1764,YENYTH CAROLINA BELLO ACEVEDO,Yopal,Damas,5K Abierta (15+),0:45:09,9:01 Min/km
+291,1802,XIMENA SALAMANCA SANABRIA,Yopal,Damas,5K Abierta (15+),0:45:10,9:02 Min/km
+292,1654,FLOR MARIA PIRATEQUE UMAÑA,VILLAVICENCIO,Damas,5K Abierta (15+),0:45:10,9:02 Min/km
+293,1678,JOSE ELIAS ALFONSO,VILLAVICENCIO,Hombres,5K Abierta (15+),0:45:37,9:07 Min/km
+294,1682,JULIAN ALBERTO PRIETO RUIZ,Aguazul,Hombres,5K Abierta (15+),0:46:06,9:13 Min/km
+295,1634,DANIELA ANDREA SALGADO,Aguazul,Damas,5K Abierta (15+),0:46:07,9:13 Min/km
+296,1717,MARÍA ZUNALIA QUINTERO MARTÍNEZ,Aguazul,Damas,5K Abierta (15+),0:46:10,9:14 Min/km
+297,1780,ZULLY TATIANA CAMACHO GUEVARA,Villavicencio,Damas,5K Abierta (15+),0:46:12,9:14 Min/km
+298,306,MONICA ALEXANDRA MATEUS GUTIERREZ,Duitama,Damas,10K Abierta (15-39),0:46:36,4:39 Min/km
+299,1636,DEIFANIDE VIANCHA BENITEZ,Yopal,Damas,5K Abierta (15+),0:46:38,9:19 Min/km
+300,1648,ERIKA LILIANA VIANCHA,Yopal,Damas,5K Abierta (15+),0:46:39,9:19 Min/km
+301,655,JULIAN CAMILO ANTOLINEZ CANTOR,La Vega,Hombres,10K Abierta (15-39),0:46:49,4:40 Min/km
+302,650,DIEGO ALEJANDRO GALINDO CAMACHO,Aguazul,Hombres,10K Abierta (15-39),0:46:51,4:41 Min/km
+303,1645,EDILMA MORENO,Aguazul,Damas,5K Abierta (15+),0:46:55,9:23 Min/km
+304,1766,YERLY MILENA GARCÍA PÉREZ,Yopal,Damas,5K Abierta (15+),0:47:01,9:24 Min/km
+305,460,YIBER DAVID MUJICA PRADA,Villavicencio,Hombres,10K Abierta (15-39),0:47:34,4:45 Min/km
+306,1715,MARÍA ELENA CASTRO CATAÑO,Aguazul,Damas,5K Abierta (15+),0:47:35,9:31 Min/km
+307,1901,LAURA JULIANA RUIZ BARRERA,Aguazul,Damas,5K Abierta (15+),0:47:37,9:31 Min/km
+308,686,WILMAN ROMERO BEJARANO,Yopal,Hombres,10K Master A (40-50),0:47:53,4:47 Min/km
+309,1753,VALERIA ACUÑA QUINTERO,Aguazul,Damas,5K Abierta (15+),0:47:55,9:35 Min/km
+310,1917,ZULMA LILIANA LIZARAZO MACIAS,Aguazul,Damas,5K Abierta (15+),0:47:58,9:35 Min/km
+311,1706,LUIS ENRIQUE ACUÑA JIMENEZ,Aguazul,Hombres,5K Abierta (15+),0:47:58,9:35 Min/km
+312,514,IVAN GUARIN,Yopal,Hombres,10K Abierta (15-39),0:48:04,4:48 Min/km
+313,1860,MARTHA VIVAS,Aguazul,Damas,5K Abierta (15+),0:48:18,9:39 Min/km
+314,1821,LUIS ESTEBER GOMEZ AMEZQUITA,Aguazul,Hombres,5K Abierta (15+),0:48:18,9:39 Min/km
+315,1674,JESSICA FERNANDA GARCIA GARZON,Aguazul,Damas,5K Abierta (15+),0:48:34,9:42 Min/km
+316,1801,ERIKA YURLEY PÉREZ CARDOZO,Yopal,Damas,5K Abierta (15+),0:48:36,9:43 Min/km
+317,570,FERNANDO ACOSTA,Bogotá,Hombres,10K Master B (51+),0:48:43,4:52 Min/km
+318,1700,LIZETH AMEZQUITA,Aguazul,Damas,5K Abierta (15+),0:48:51,9:46 Min/km
+319,1878,LINA YOHANA GUZMAN MONTAÑA,Aguazul,Damas,5K Abierta (15+),0:48:56,9:47 Min/km
+320,1633,DANIELA MEJIA GIRALDO,Yopal,Damas,5K Abierta (15+),0:49:09,9:49 Min/km
+321,1851,INGRID MARCELA PARRA MANCHEGO,Aguazul,Damas,5K Abierta (15+),0:49:32,9:54 Min/km
+322,1850,ZULLY YANETH MANCHEGO RAMOS,Aguazul,Damas,5K Abierta (15+),0:49:36,9:55 Min/km
+323,633,ANGELO JULIANO OROZCO LLANOS,Aguazul,Hombres,10K Abierta (15-39),0:50:27,5:02 Min/km
+324,473,LILIANA CRISTANCHO,Chia,Damas,10K Master B (51+),0:50:36,5:03 Min/km
+325,1920,LEIDY JENNIFER ESPITIA PULIDO,Aguazul,Damas,5K Abierta (15+),0:50:50,10:10 Min/km
+326,315,JHOAN SEBASTIAN LOPEZ ARIAS,Aguazul,Hombres,10K Abierta (15-39),0:50:57,5:05 Min/km
+327,508,SHARON ELIZABETH COLORADO ROJAS,Aguazul,Damas,5K Abierta (15+),0:51:09,10:13 Min/km
+328,1239,MARIO ALFONSO UYASABA VEGA,Iza,Hombres,10K Abierta (15-39),0:51:12,5:07 Min/km
+329,1283,YUBER ANTONIO VARGAS ZORRO,Monterrey,Hombres,10K Abierta (15-39),0:51:19,5:07 Min/km
+330,1899,TANIA KATHERINE PEREZ,Yopal,Damas,5K Abierta (15+),0:51:31,10:18 Min/km
+331,301,EDWIN CUBILLOS,Monterrey,Hombres,10K Abierta (15-39),0:51:36,5:09 Min/km
+332,616,RICHARD FIGUEROA,Yopal,Hombres,10K Abierta (15-39),0:51:41,5:10 Min/km
+333,657,KAREN LIZETH SILVA BONILLA,Paz de ariporo,Damas,10K Abierta (15-39),0:51:44,5:10 Min/km
+334,1673,JENNY ROJAS MARTINEZ,Aguazul,Damas,5K Abierta (15+),0:51:46,10:21 Min/km
+335,328,JOHAN STEVEN GUZMÁN CIFUENTES,Puerto López,Hombres,10K Abierta (15-39),0:52:23,5:14 Min/km
+336,407,JAIME LEONARDO ESPINEL ALVAREZ,Yopal,Hombres,10K Abierta (15-39),0:52:31,5:15 Min/km
+337,610,ERWIN LEANDRO LEMUS RODRIGUEZ,Yopal,Hombres,10K Abierta (15-39),0:52:32,5:15 Min/km
+338,412,CARLOS ALFONSO RODRÍGUEZ IBAÑEZ,Villavicencio,Hombres,10K Abierta (15-39),0:52:39,5:15 Min/km
+339,467,JUAN DIEGO MUNEVAR VELANDIA,Aguazul,Hombres,10K Abierta (15-39),0:52:45,5:16 Min/km
+340,557,GABRIELA ACEVEDO,Aguazul,Hombres,10K Abierta (15-39),0:52:55,5:17 Min/km
+341,628,ASTRITH CUCHIGAY,Aguazul,Hombres,10K Abierta (15-39),0:52:56,5:17 Min/km
+342,545,ALDRUBAN CÓRDOBA QUIÑONEZ,Yopal,Hombres,10K Master B (51+),0:52:57,5:17 Min/km
+343,316,LUZ ESTELA ROMERO SOSA,Bogotá,Damas,10K Master B (51+),0:52:58,5:17 Min/km
+344,1747,SONIA HAYDDE AGUIRRE DAZA,Yopal,Damas,5K Abierta (15+),0:53:08,10:37 Min/km
+345,1810,LORENA DÍAZ GARZÓN,Aguazul,Damas,5K Abierta (15+),0:53:12,10:38 Min/km
+346,1879,YESSICA ALEXANDRA REY SANCHEZ,AGUAZUL,Damas,5K Abierta (15+),0:53:13,10:38 Min/km
+347,327,DANIEL EDUARDO BERROTERÁN ROMERO,Yopal,Hombres,10K Abierta (15-39),0:53:14,5:19 Min/km
+348,535,NURY ALEJANDRA RIVERA NIÑO,Sogamoso,Damas,10K Master A (40-50),0:53:14,5:19 Min/km
+349,540,MIGUEL ALEJANDRO HERNÁNDEZ RIVERA,Yopal,Hombres,10K Abierta (15-39),0:53:15,5:19 Min/km
+350,1704,LUIS ALEJANDRO TENZA GOMEZ,Aguazul,Hombres,10K Abierta (15-39),0:53:17,5:19 Min/km
+351,1646,EDUAR YESID MORALES ESQUIVEL,Villanueva,Hombres,5K Abierta (15+),0:53:26,10:41 Min/km
+352,395,HEYDER TRIANA,Villanueva,Hombres,10K Abierta (15-39),0:53:39,5:21 Min/km
+353,369,RODRIGO GUTIÉRREZ ZUBIETA,Aguazul,Hombres,10K Abierta (15-39),0:54:05,5:24 Min/km
+354,576,FREDY HERNANDO PIRATEQUE HUERTAS,Villavicencio,Hombres,10K Abierta (15-39),0:54:18,5:25 Min/km
+355,533,SANDRA MILENA SILVA PÉREZ,Yopal,Damas,10K Master A (40-50),0:54:25,5:26 Min/km
+356,366,JUAN DAVID CASTRO MORALES,Aguazul,Hombres,10K Abierta (15-39),0:54:26,5:26 Min/km
+357,511,DAVID SANTIAGO MORALES MATEUS,Aguazul,Hombres,10K Abierta (15-39),0:54:28,5:26 Min/km
+358,507,WILFREDO CASTRO ESPITIA,Bogotá,Hombres,10K Master B (51+),0:54:59,5:29 Min/km
+359,519,JOSEP JULIAN GALLEGO ASTROS,Villanueva,Hombres,10K Abierta (15-39),0:55:04,5:30 Min/km
+360,351,EDIBER SANCHEZ ARENAS,Sabanalarga,Hombres,10K Abierta (15-39),0:55:22,5:32 Min/km
+361,574,SAMUEL ALEJANDRO GÓMEZ TORRES,Monterrey,Hombres,10K Abierta (15-39),0:55:29,5:32 Min/km
+362,578,RAFAEL ANTONIO TORRES CALA,Aguazul,Hombres,10K Abierta (15-39),0:55:31,5:33 Min/km
+363,426,JEISSON ALEJANDRO TALERO SANDOVAL,TAURAMENA,Hombres,10K Abierta (15-39),0:55:38,5:33 Min/km
+364,539,JONNATHAN LÓPEZ DÍAZ,Monterrey,Hombres,10K Abierta (15-39),0:55:42,5:34 Min/km
+365,331,RUBER HERNAN BAENA ROMERO,ARAUCA,Hombres,10K Abierta (15-39),0:56:13,5:37 Min/km
+366,536,MARGARETH GÓMEZ GARZÓN,Bogotá,Damas,10K Master B (51+),0:56:14,5:37 Min/km
+367,604,ANDRES FELIPE FONSECA SANCHEZ,Pajarito,Hombres,10K Abierta (15-39),0:56:24,5:38 Min/km
+368,695,HAEN ALEJANDRA JIMÉNEZ PINTO,Yopal,Damas,10K Abierta (15-39),0:56:26,5:38 Min/km
+369,526,KENNEDY JULIÁN MONTENEGRO BURGOS,Villanueva,Hombres,10K Abierta (15-39),0:56:44,5:40 Min/km
+370,665,MARLY JOHANA LÓPEZ BELLO,YOPAL,Damas,10K Abierta (15-39),0:57:00,5:42 Min/km
+371,568,ESTEBAN CARDENAS,Aguazul,Hombres,10K Abierta (15-39),0:57:11,5:43 Min/km
+372,693,JAVIER PEÑA CASTRO,Aguazul,Hombres,10K Abierta (15-39),0:57:16,5:43 Min/km
+373,500,HILDA TULIA SOLANO MORALES,Santa Rosa de Viterbo,Damas,10K Master B (51+),0:57:35,5:45 Min/km
+374,355,LEIDY GONZÁLEZ GONZÁLEZ,Monterrey,Damas,10K Abierta (15-39),0:57:36,5:45 Min/km
+375,613,JUAN CARLOS VERGARA CALDERÓN,Gacheta,Hombres,10K Abierta (15-39),0:57:41,5:46 Min/km
+376,340,OSCAR ALBERTO HUERTAS GUZMAN,Villanueva,Hombres,10K Abierta (15-39),0:57:47,5:46 Min/km
+377,625,LUZ ALBA AGUIRRE DAZA,cajica,Damas,10K Master B (51+),0:57:55,5:47 Min/km
+378,443,KAREN LIZETH OLARTE VARGAS,Villanueva,Damas,10K Abierta (15-39),0:57:56,5:47 Min/km
+379,675,FRANCISCO JAVIER CONDE ROJAS,Paz de ariporo,Hombres,10K Abierta (15-39),0:57:59,5:47 Min/km
+380,594,MARTIN ANDRÉS VARGAS SANABRIA,Villanueva,Hombres,10K Abierta (15-39),0:58:08,5:48 Min/km
+381,321,LEONARDO ALFONSO RIAÑO,Aguazul,Hombres,10K Abierta (15-39),0:58:12,5:49 Min/km
+382,620,JOHN VILLARREAL CANTILLO,Yopal,Hombres,10K Master A (40-50),0:58:25,5:50 Min/km
+383,621,LAURA HERRERA,Villanueva,Damas,10K Abierta (15-39),0:58:27,5:50 Min/km
+384,411,JHON GÓMEZ,Villanueva,Hombres,10K Abierta (15-39),0:58:50,5:53 Min/km
+385,496,FABER STIVEEN RODRIGUEZ RESTREPO,Aguazul,Hombres,10K Abierta (15-39),0:59:01,5:54 Min/km
+386,563,MANUEL HUMBERTO CORREDOR CASTELLANOS,Yopal,Hombres,10K Master B (51+),0:59:12,5:55 Min/km
+387,608,JENNY PATRICIA RODRIGUEZ RAMIREZ,Yopal,Damas,10K Master A (40-50),0:59:16,5:55 Min/km
+388,692,MIGUEL RIAÑO,Yopal,Hombres,10K Abierta (15-39),0:59:18,5:55 Min/km
+389,694,YENY PAOLA LOMBANA,Aguazul,Damas,10K Abierta (15-39),0:59:23,5:56 Min/km
+390,399,JEFERSON FONSECA,Yopal,Hombres,10K Abierta (15-39),0:59:27,5:56 Min/km
+391,550,JULIA MYRIAM GALINDO CAMACHO,Aguazul,Damas,10K Master A (40-50),0:59:32,5:57 Min/km
+392,530,ÓSCAR JAVIER GUALDRON DÍAZ,Villanueva,Hombres,10K Abierta (15-39),1:00:01,6:00 Min/km
+393,335,JEISSON GARZÓN,Aguazul,Hombres,10K Abierta (15-39),1:00:13,6:01 Min/km
+394,448,LEONARDO CASASBUENAS SALCEDO,Bogotá,Hombres,10K Master A (40-50),1:00:27,6:02 Min/km
+395,541,EDWARD ANDRES VALLEJO ARGUELLO,Aguazul,Hombres,10K Abierta (15-39),1:00:31,6:03 Min/km
+396,674,CRISTIAN OROZCO,Aguazul,Hombres,10K Abierta (15-39),1:00:36,6:03 Min/km
+397,446,SOFÍA VANESA DIMAS,Aguazul,Damas,10K Abierta (15-39),1:00:37,6:03 Min/km
+398,392,ÁNGELA CRUZ PÉREZ,Aguazul,Damas,10K Abierta (15-39),1:00:48,6:04 Min/km
+399,593,OSCAR ALEXIS RODRÍGUEZ LOPEZ,Aguazul,Hombres,10K Abierta (15-39),1:00:56,6:05 Min/km
+400,532,DIEGO FERNANDO MORA,Aguazul,Hombres,10K Abierta (15-39),1:01:15,6:07 Min/km
+401,629,DINEISE YULI AYALA ROJAS,Yopal,Damas,10K Abierta (15-39),1:01:24,6:08 Min/km
+402,565,JENNY JOHANNA GUTIERREZ PENAGOS,Sogamoso,Damas,10K Abierta (15-39),1:01:31,6:09 Min/km
+403,506,DEISY JOHANA TOBITO RIVEROS,Yopal,Damas,10K Abierta (15-39),1:01:35,6:09 Min/km
+404,624,CARLOS HERNANDO RODRÍGUEZ,Aguazul,Hombres,10K Abierta (15-39),1:01:49,6:10 Min/km
+405,352,KEVIN FIGUEREDO,Tauramena,Hombres,10K Abierta (15-39),1:01:53,6:11 Min/km
+406,644,YENIFER TATIANA RODRIGUEZ RODRIGUEZ,Tauramena,Damas,10K Abierta (15-39),1:01:56,6:11 Min/km
+407,365,LINA RAMIREZ,Tauramena,Damas,10K Abierta (15-39),1:01:57,6:11 Min/km
+408,622,JUVAN DANIEL ROJAS VALLEJO,Yopal,Hombres,10K Abierta (15-39),1:01:57,6:11 Min/km
+409,357,ANYI HERNANDEZ,Yopal,Damas,10K Abierta (15-39),1:02:00,6:12 Min/km
+410,323,DANILO ALFONSO RODRÍGUEZ QUIJANO,Firavitoba,Hombres,10K Abierta (15-39),1:02:14,6:13 Min/km
+411,339,DIEGO ARMANDO SALAMANCA AFRICANO,Iza,Hombres,10K Abierta (15-39),1:02:24,6:14 Min/km
+412,348,TIRSO HIDALGO AGUIAR,Aguazul,Hombres,10K Abierta (15-39),1:02:27,6:14 Min/km
+413,587,CARLOS EDUARDO DÍAZ MORENO,Villanueva,Hombres,10K Abierta (15-39),1:02:29,6:14 Min/km
+414,486,LUISA FERNANDA TORRES LOPEZ,Aguazul,Damas,10K Abierta (15-39),1:02:38,6:15 Min/km
+415,452,LILIANA GUTIERRREZ,Aguazul,Damas,10K Abierta (15-39),1:02:46,6:16 Min/km
+416,659,KATHERINE ARDILA,Paz de Ariporo,Damas,10K Abierta (15-39),1:02:49,6:16 Min/km
+417,567,SOLANYU SHARAY HERNÁNDEZ PEÑA,Paz de Ariporo,Damas,10K Abierta (15-39),1:02:59,6:17 Min/km
+418,1887,LUIS ALEJANDRO MONZO,Aguazul,Hombres,10K Abierta (15-39),1:03:04,6:18 Min/km
+419,562,EDINSON CALEB ACOSTA MERCHAN,Saravena,Hombres,10K Abierta (15-39),1:03:08,6:18 Min/km
+420,648,DANY STIVE GARCIA CUEVAS,Yopal,Hombres,10K Abierta (15-39),1:03:09,6:18 Min/km
+421,498,ÍKER MATIAS ROJAS RUIZ,Aguazul,Hombres,10K Abierta (15-39),1:03:09,6:18 Min/km
+422,428,NILSON CAMILO DUARTE VELANDIA,Yopal,Hombres,10K Abierta (15-39),1:03:12,6:19 Min/km
+423,512,ANGELA VIVIANA MONROY TORRES,Firavitoba,Damas,10K Abierta (15-39),1:03:14,6:19 Min/km
+424,1224,LEIDY FERNANDEZ,Aguazul,Damas,10K Abierta (15-39),1:03:34,6:21 Min/km
+425,588,JAIDER SANCHEZ FERNANDEZ,Monterrey,Hombres,10K Abierta (15-39),1:03:34,6:21 Min/km
+426,353,HÉCTOR ALFONSO ORTIZ MACABARE,Villavicencio,Hombres,10K Abierta (15-39),1:03:46,6:22 Min/km
+427,455,YISETH FERNANDA MARTÍNEZ TOVAR,Mani,Damas,10K Abierta (15-39),1:03:54,6:23 Min/km
+428,552,ANDREA BURITICA,Villanueva,Damas,10K Abierta (15-39),1:03:54,6:23 Min/km
+429,371,FABIAN AVILA,Yopal,Hombres,10K Abierta (15-39),1:04:18,6:25 Min/km
+430,555,DEISY JOHANA CHAPARRO,Paipa,Damas,10K Master A (40-50),1:04:19,6:25 Min/km
+431,419,CRISTIAN ANDRES VARGAS VACA,Villanueva,Hombres,10K Abierta (15-39),1:04:32,6:27 Min/km
+432,465,LAURA TATIANA MORENO SUÁREZ,Aguazul,Damas,10K Abierta (15-39),1:04:48,6:28 Min/km
+433,649,HEIDI CHAPARRO,Villavicencio,Damas,10K Abierta (15-39),1:04:49,6:28 Min/km
+434,626,ALEXANDER MAHECHA PAVA,Aguazul,Hombres,10K Master A (40-50),1:04:52,6:29 Min/km
+435,409,DIANA CAROLINA PULIDO,Yopal,Damas,10K Abierta (15-39),1:04:55,6:29 Min/km
+436,347,DEISY LORENA PINEDA VANEGAS,Yopal,Damas,10K Abierta (15-39),1:04:57,6:29 Min/km
+437,439,JESÚS ALEJANDRO ESLAVA RAMÍREZ,Yopal,Hombres,10K Abierta (15-39),1:04:59,6:29 Min/km
+438,678,MARIA ELENA CHAPARRO PICO,Monterrey,Damas,10K Master A (40-50),1:05:03,6:30 Min/km
+439,582,JOHN CORTES,Rionegro,Hombres,10K Master A (40-50),1:05:08,6:30 Min/km
+440,302,DELMAR GÓMEZ,Villanueva,Damas,10K Abierta (15-39),1:05:10,6:31 Min/km
+441,543,ALDRIANA MILENI VALLEJO BUITRAGO,Villanueva,Damas,10K Abierta (15-39),1:05:14,6:31 Min/km
+442,667,OSCAR VARGAS,Aguazul,Hombres,10K Abierta (15-39),1:05:19,6:31 Min/km
+443,379,LORENA PULIDO,Monterrey,Damas,10K Abierta (15-39),1:05:21,6:32 Min/km
+444,646,ANGELA KARINE MORA TORRES,Yopal,Damas,10K Abierta (15-39),1:05:31,6:33 Min/km
+445,515,SOFIA CUBIDES,Yopal,Damas,10K Abierta (15-39),1:05:37,6:33 Min/km
+446,531,ANDRÉS FELIPE ÁLVAREZ HERNANDEZ,Aguazul,Hombres,10K Master A (40-50),1:05:49,6:34 Min/km
+447,444,GREGORIO ALVARADO,Sogamoso,Hombres,10K Abierta (15-39),1:05:49,6:34 Min/km
+448,488,DERLY YAMILE MENDEZ HERNANDEZ,Aguazul,Damas,10K Master A (40-50),1:05:49,6:34 Min/km
+449,632,MARÍA ESTRELLA DAZA PABON,Villanueva,Damas,10K Abierta (15-39),1:05:50,6:35 Min/km
+450,631,MARIA JOSE PORRAS LOPEZ,Sogamoso,Damas,10K Abierta (15-39),1:05:52,6:35 Min/km
+451,375,YOLANDA ONATRA,Yopal,Damas,10K Master A (40-50),1:05:54,6:35 Min/km
+452,440,LEYDY YADIRA VEGA SÁNCHEZ,Tauramena,Damas,10K Abierta (15-39),1:05:57,6:35 Min/km
+453,324,SULY JARRO MOSQUERA,Aguazul,Damas,10K Abierta (15-39),1:05:58,6:35 Min/km
+454,400,XIOMARA RUIZ MARIÑO,Bogotá,Damas,10K Abierta (15-39),1:05:59,6:35 Min/km
+455,553,CARMEN ELENA PIRATEQUE UMAÑA,Villavicencio,Damas,10K Master B (51+),1:06:01,6:36 Min/km
+456,449,DIEGO LOTA PEDRAZA,Bogotá,Hombres,10K Abierta (15-39),1:06:09,6:36 Min/km
+457,341,ALEJANDRA ROA CASTILLO,Villanueva,Damas,10K Abierta (15-39),1:06:17,6:37 Min/km
+458,450,YISETH ALEJANDRA BALLESTEROS MORA,Monterrey,Damas,10K Abierta (15-39),1:06:29,6:38 Min/km
+459,417,NICOLÁS EDUARDO RUIZ COSME,Aguazul,Hombres,10K Abierta (15-39),1:06:39,6:39 Min/km
+460,1301,EDISSON GILBERTO BERNAL TRIANA,Bogotá,Hombres,21K Abierta (15-39),1:07:00,3:11 Min/km
+461,343,CRISTHIAN DAVID SIERRA BERNAL,Aguazul,Hombres,10K Abierta (15-39),1:07:01,6:42 Min/km
+462,596,YEFERSON ALEXANDER VARGAS ARENAS,Monterrey,Hombres,10K Abierta (15-39),1:07:12,6:43 Min/km
+463,542,CRISTIAN LEANDRO PEREZ MARTINEZ,Yopal,Hombres,10K Abierta (15-39),1:07:15,6:43 Min/km
+464,483,ARLENDY TATIANA MARTINEZ NIÑO,Aguazul,Damas,10K Abierta (15-39),1:07:24,6:44 Min/km
+465,547,EIDY YANIRA MARTÍNEZ MONTEJO,Mani,Damas,10K Master A (40-50),1:07:29,6:44 Min/km
+466,332,ANDRES PLATA,Yopal,Hombres,10K Abierta (15-39),1:07:33,6:45 Min/km
+467,642,NEDY RODRIGUEZ ZUBIETA,Aguazul,Damas,10K Master A (40-50),1:07:38,6:45 Min/km
+468,537,IVAN DARIO CASTRO URREA,Yopal,Hombres,10K Abierta (15-39),1:07:40,6:46 Min/km
+469,372,MARY ANYELINE BARRAGÁN BELTRAN,Nobsa,Damas,10K Master A (40-50),1:07:41,6:46 Min/km
+470,396,EDWIN ARMANDO RODRÍGUEZ MOLANO,Aguazul,Hombres,10K Abierta (15-39),1:07:50,6:47 Min/km
+471,617,DANIELA BLANDON MARIN,Yopal,Damas,10K Abierta (15-39),1:07:51,6:47 Min/km
+472,1872,VALERY MEJIA MEJIA CHAPARRO,Aguazul,Damas,5K Abierta (15+),1:08:02,13:36 Min/km
+473,367,LUIS ALBERTO BEJARANO AGUIRRE,Villavicencio,Hombres,10K Abierta (15-39),1:08:03,6:48 Min/km
+474,1279,YHON ESCAMILLA QUITIAN,Albania,Hombres,21K Abierta (15-39),1:08:05,3:14 Min/km
+475,501,LEONARDO OLMOS BENAVIDES,Aguazul,Hombres,10K Master A (40-50),1:08:13,6:49 Min/km
+476,442,RONALDO MEJÍA CÁRDENAS,Villavicencio,Hombres,10K Abierta (15-39),1:08:26,6:50 Min/km
+477,560,DANIELA GARCÍA,Mani,Damas,10K Abierta (15-39),1:08:27,6:50 Min/km
+478,346,ELINA JUDITH CASTAÑEDA PERILLA,Villanueva,Damas,10K Master B (51+),1:08:29,6:50 Min/km
+479,1114,ANDRÉS RUIZ MALAVER,Bogotá,Hombres,21K Abierta (15-39),1:08:38,3:16 Min/km
+480,677,LORENA BARRERA,Aguazul,Damas,10K Abierta (15-39),1:08:39,6:51 Min/km
+481,305,GERARDO VARGAS,Villanueva,Hombres,10K Master B (51+),1:08:53,6:53 Min/km
+482,1214,JULIAN FELIPE ARCHILA MORENO,Tunja,Hombres,21K Abierta (15-39),1:08:54,3:16 Min/km
+483,384,JUAN PABLO TOBITO HERRERA,Bogotá,Hombres,10K Abierta (15-39),1:09:02,6:54 Min/km
+484,387,LEIDA PEDRAZA LOPEZ,Aguazul,Damas,10K Abierta (15-39),1:09:18,6:55 Min/km
+485,521,SANTIAGO ANDRÉS PEREZ ROBLES,Aguazul,Hombres,10K Abierta (15-39),1:10:06,7:00 Min/km
+486,544,ANGE TATIANA USME DONADO,Villavicencio,Damas,10K Abierta (15-39),1:10:08,7:00 Min/km
+487,679,BRAYAN CLAVIJO,Aguazul,Hombres,10K Abierta (15-39),1:10:08,7:00 Min/km
+488,318,LEIDY ANDREA AGUILERA BOHORQUEZ,Aguazul,Damas,10K Abierta (15-39),1:10:09,7:00 Min/km
+489,1259,RITO ANTONIO LÓPEZ PARDO,Barbosa,Hombres,21K Master A (40-50),1:10:35,3:21 Min/km
+490,326,RUQUELSY LOBO LUNA,Aguazul,Damas,10K Abierta (15-39),1:10:43,7:04 Min/km
+491,454,KAREN GIZETH VELANDIA VILLALOBOS,Monterrey,Damas,10K Abierta (15-39),1:10:49,7:04 Min/km
+492,579,DANIELA BARACALDO BUITRAGO,Monterrey,Damas,10K Abierta (15-39),1:10:49,7:04 Min/km
+493,522,LUZ DARY JIMÉNEZ,Villavicencio,Damas,10K Master B (51+),1:10:55,7:05 Min/km
+494,1608,ANDREA OSORIO,Yopal,Damas,10K Abierta (15-39),1:10:57,7:05 Min/km
+495,575,JUAN CAMILO FORERO OCHOA,Yopal,Hombres,10K Abierta (15-39),1:11:11,7:07 Min/km
+496,484,YULY BIBIANA FRANCO TOVAR,Mani,Damas,10K Abierta (15-39),1:11:14,7:07 Min/km
+497,429,ANYELA MILENA PARRA MORALES,Villanueva,Damas,10K Abierta (15-39),1:11:18,7:07 Min/km
+498,672,INGRID RODRIGUEZ,Yopal,Damas,10K Abierta (15-39),1:11:26,7:08 Min/km
+499,640,YERSON VALENCIA,Bucaramanga,Hombres,10K Master A (40-50),1:11:36,7:09 Min/km
+500,548,FREDY RIVERA ROA,Mani,Hombres,10K Master B (51+),1:11:43,7:10 Min/km
+501,472,OLVER DAVID URREGO PERDOMO,Villanueva,Hombres,10K Abierta (15-39),1:11:49,7:10 Min/km
+502,637,ASTRID IBAÑEZ,Villanueva,Damas,10K Abierta (15-39),1:11:52,7:11 Min/km
+503,586,CAMILA SARMIENTO SANGUINO,Yopal,Damas,10K Abierta (15-39),1:11:56,7:11 Min/km
+504,696,JUAN CAMILO CARRANZA TOTAITIVE,Yopal,Hombres,10K Abierta (15-39),1:12:10,7:13 Min/km
+505,590,YINETH JOVITA PARRADO PARRADO,Villanueva,Damas,10K Master B (51+),1:12:11,7:13 Min/km
+506,558,JUAN FELIPE FONTECHA PARRADO,Villanueva,Hombres,10K Abierta (15-39),1:12:13,7:13 Min/km
+507,441,ROSTMAN EDUARDO CENTENO TORRES,Aguazul,Hombres,10K Abierta (15-39),1:12:18,7:13 Min/km
+508,673,SHAIRA CAMPO,Villanueva Casanare,Damas,10K Abierta (15-39),1:12:22,7:14 Min/km
+509,584,LAURA CHALARCA GARCÍA,Yopal,Damas,10K Abierta (15-39),1:12:28,7:14 Min/km
+510,308,ANDRÉS FELIPE CÓRDOBA LATRIGLIA,Yopal,Hombres,10K Abierta (15-39),1:12:29,7:14 Min/km
+511,1189,JHON DARIO HERNANDEZ ORTEGON,Yopal,Hombres,21K Master A (40-50),1:12:34,3:27 Min/km
+512,464,ROS MARY SAENZ LEON,Villanueva,Damas,10K Master B (51+),1:12:37,7:15 Min/km
+513,566,DIEGO ALEJANDRO CORREDOR DUARTE,Yopal,Hombres,10K Abierta (15-39),1:12:38,7:15 Min/km
+514,645,CINDY RIVERA VERA,Yopal,Damas,10K Abierta (15-39),1:12:42,7:16 Min/km
+515,639,CAMILO CUELLAR OROPEZA,Yopal,Hombres,10K Abierta (15-39),1:12:43,7:16 Min/km
+516,602,LORENA TORRES,Aguazul,Damas,10K Abierta (15-39),1:13:01,7:18 Min/km
+517,480,LAURA SOFÍA SEGURA SOSA,Aguazul,Damas,10K Abierta (15-39),1:13:02,7:18 Min/km
+518,381,JUDY ISBET TORRES CUEVAS,Aguazul,Damas,10K Abierta (15-39),1:13:11,7:19 Min/km
+519,689,MARIA CAMILA CASTRO CUELLAR,Yopal,Damas,10K Abierta (15-39),1:13:21,7:20 Min/km
+520,432,MARIA ALEJANDRA BARRIOS AGUIRRE,Villanueva,Damas,10K Abierta (15-39),1:13:27,7:20 Min/km
+521,671,VIVIANA VARGAS,Yopal,Damas,10K Abierta (15-39),1:13:45,7:22 Min/km
+522,688,ANGIE LORENA OQUENDO MERCHAN,Bogota,Damas,10K Abierta (15-39),1:13:47,7:22 Min/km
+523,653,JHON EDICSSON BOHÓRQUEZ,Yopal,Hombres,10K Abierta (15-39),1:13:48,7:22 Min/km
+524,680,FELIPE VARGAS,Aguazul,Hombres,10K Abierta (15-39),1:13:52,7:23 Min/km
+525,466,ALEJANDRO TORRES VEGA,Aguazul,Hombres,10K Abierta (15-39),1:14:00,7:24 Min/km
+526,1241,MAURICIO REY GONZÁLEZ,Duitama,Hombres,21K Abierta (15-39),1:14:10,3:31 Min/km
+527,651,JANNYS MERCEDES ACUÑA VEGA,Pajarito,Damas,10K Abierta (15-39),1:14:17,7:25 Min/km
+528,433,ABNER SAMUEL HERNANDEZ GARAVITO,Aguazul,Hombres,10K Abierta (15-39),1:14:20,7:26 Min/km
+529,333,LYDA JANETH RIVERA HIGUERA,Sogamoso,Damas,10K Abierta (15-39),1:14:47,7:28 Min/km
+530,330,CAROLINA HERNANDEZ CORREA,Aguazul,Damas,10K Abierta (15-39),1:14:48,7:28 Min/km
+531,652,CARLOS ALVAREZ,La Dorada,Hombres,10K Abierta (15-39),1:15:00,7:30 Min/km
+532,499,LIDIS CLARENA NAVARRETE GARRIDO,Aguazul,Damas,10K Abierta (15-39),1:15:11,7:31 Min/km
+533,551,DEISSY JOHANA MEDINA CRUZ,Aguazul,Damas,10K Abierta (15-39),1:15:14,7:31 Min/km
+534,463,MEYSON JAIME,Monterrey,Hombres,10K Abierta (15-39),1:15:21,7:32 Min/km
+535,397,KORAIMA GASPAR,Barranca de upia,Damas,10K Abierta (15-39),1:15:46,7:34 Min/km
+536,414,GUSTAVO QUINTANA,Villanueva,Hombres,10K Abierta (15-39),1:15:46,7:34 Min/km
+537,314,DORIS JANETH BENÍTEZ SILVA,SAN GIL,Damas,10K Master A (40-50),1:15:46,7:34 Min/km
+538,300,HERNÁN DARIO JIMENEZ SILVA,Aguazul,Hombres,10K Master A (40-50),1:15:58,7:35 Min/km
+539,638,DANNA VALENTINA GUATIBONZA SALDAÑA,Villavicencio,Damas,10K Abierta (15-39),1:16:16,7:37 Min/km
+540,527,ILVA EDELMIRA CASTAÑEDA PEÑUELA,Villanueva,Damas,10K Master B (51+),1:16:24,7:38 Min/km
+541,359,KATHERINE FLOREZ RODRIGUEZ,Yopal,Damas,10K Abierta (15-39),1:16:25,7:38 Min/km
+542,1150,EDGAR ARMANDO SANCHEZ ROCHA,Bogotá,Hombres,21K Master B (51+),1:16:28,3:38 Min/km
+543,478,CÉSAR FABIAN PERILLA DIMAS,Yopal,Hombres,10K Master A (40-50),1:16:33,7:39 Min/km
+544,1203,JOVANNY SEPULVEDA CRUZ,Duitama,Hombres,21K Abierta (15-39),1:16:34,3:38 Min/km
+545,1292,JIMMY ARIAS,Sogamoso,Hombres,21K Abierta (15-39),1:16:34,3:38 Min/km
+546,438,ADRIANA PAOLA SILVA CORTÉS,Yopal,Damas,10K Master A (40-50),1:16:35,7:39 Min/km
+547,474,ROSELINO ACOSTA FAJARDO,Aguazul,Hombres,10K Abierta (15-39),1:16:54,7:41 Min/km
+548,476,MANUELA GARCIA,Aguazul,Hombres,10K Abierta (15-39),1:16:55,7:41 Min/km
+549,320,LUIS MORANTES,Aguazul,Hombres,10K Master A (40-50),1:17:05,7:42 Min/km
+550,361,VANESSA MOLANO,Yopal,Damas,10K Abierta (15-39),1:17:22,7:44 Min/km
+551,386,NIDIA JANETH BECERRA RIVERA,Mani,Damas,10K Abierta (15-39),1:17:25,7:44 Min/km
+552,528,INGRITH MAYERLIN LUNA ROMERO,Aguazul,Damas,10K Abierta (15-39),1:17:28,7:44 Min/km
+553,549,WILFRANK YESID BERNAL COCINERO,Aguazul,Hombres,10K Abierta (15-39),1:17:28,7:44 Min/km
+554,571,ALEJANDRA VARGAS VARGAS,Yopal,Damas,10K Abierta (15-39),1:17:30,7:45 Min/km
+555,394,XIOMARA ANDREA RODRÍGUEZ OLIVEROS,Aguazul,Damas,10K Abierta (15-39),1:17:32,7:45 Min/km
+556,458,MARÍA EDELMIRA CARREÑO GAITAN,Mani,Damas,10K Master A (40-50),1:17:36,7:45 Min/km
+557,611,ERIKA MELISSA GORDILLO VALDERRAMA,Monterrey,Damas,10K Abierta (15-39),1:17:47,7:46 Min/km
+558,374,NORIDA FERNANDA CANO BURITICA,Villanueva,Damas,10K Abierta (15-39),1:17:49,7:46 Min/km
+559,456,JOHN CONTRERAS,Yopal,Hombres,10K Master B (51+),1:18:10,7:49 Min/km
+560,418,CORINA LEANDRA CAVIELES PEREZ,Yopal,Damas,10K Abierta (15-39),1:18:12,7:49 Min/km
+561,523,ALEJANDRA GELVES,Aguazul,Damas,10K Abierta (15-39),1:18:23,7:50 Min/km
+562,402,LIZET DAYANA MEJIA,Aguazul,Damas,10K Abierta (15-39),1:18:51,7:53 Min/km
+563,491,PATRICIA VALVERDE,Yopal,Damas,10K Master A (40-50),1:19:03,7:54 Min/km
+564,1261,ROSEMBERG AVENDAÑO CIFUENTES,Paipa,Hombres,21K Master A (40-50),1:19:17,3:46 Min/km
+565,1306,PALMENIA RAQUEL AGUDELO,Yopal,Damas,21K Abierta (15-39),1:19:26,3:46 Min/km
+566,354,JANDRYKA KENDLY DY SOSA ECHAVARRIA,Yopal,Damas,10K Abierta (15-39),1:19:27,7:56 Min/km
+567,591,GEOVANY MARTÍNEZ,Yopal,Hombres,10K Master A (40-50),1:19:28,7:56 Min/km
+568,350,MARÍA XIMENA BLANCO FORERO,Bogotá,Damas,10K Abierta (15-39),1:19:32,7:57 Min/km
+569,1300,YEFER ALEJANDRO VELANDIA HERNANDEZ,Yopal,Hombres,21K Abierta (15-39),1:19:33,3:47 Min/km
+570,457,ELIANA CHAPARRO,Aguazul,Damas,10K Abierta (15-39),1:19:57,7:59 Min/km
+571,597,LUIS CASTILLO,Aguazul,Hombres,10K Master B (51+),1:20:01,8:00 Min/km
+572,493,SANTIAGO ESTEBAN TAPIAS RODRÍGUEZ,Yopal,Hombres,10K Abierta (15-39),1:20:09,8:00 Min/km
+573,681,GINA MARCELA CHAPARRO MURCIA,Aguazul,Damas,10K Abierta (15-39),1:20:21,8:02 Min/km
+574,338,JESSICA TATIANA CACERES CASTILLO,Monterrey,Damas,10K Abierta (15-39),1:20:45,8:04 Min/km
+575,1263,SANDRA MARCELA ROSAS RODRIGUEZ,Paipa,Damas,21K Abierta (15-39),1:21:05,3:51 Min/km
+576,475,JULIANA LIZETH MEDINA,Aguazul,Damas,10K Abierta (15-39),1:21:08,8:06 Min/km
+577,534,JUAN DAVID RIOS,Aguazul,Hombres,10K Abierta (15-39),1:21:09,8:06 Min/km
+578,447,MAGDA YANETH GUTIÉRREZ BARRERA,Tauramena,Damas,10K Master A (40-50),1:21:36,8:09 Min/km
+579,382,LIZETH ALEJANDRA RAMÍREZ NIETO,San Gil,Damas,10K Abierta (15-39),1:21:54,8:11 Min/km
+580,601,ERIKA FERNANDA CASTELLANOS VILLAMIL,Aguazul,Damas,10K Abierta (15-39),1:22:00,8:12 Min/km
+581,408,DIANA YURLEY ZORRO CARO,Bogotá,Damas,10K Master A (40-50),1:22:07,8:12 Min/km
+582,1112,ANDRÉS ORJUELA,Bogotá,Hombres,21K Master B (51+),1:22:15,3:55 Min/km
+583,373,FERNANDA VELASQUEZ,Yopal,Damas,10K Abierta (15-39),1:22:17,8:13 Min/km
+584,635,ANYI PAOLA GALVIS CONTRERAS,Maní,Damas,10K Abierta (15-39),1:22:50,8:17 Min/km
+585,391,DEISY MILDREY LÓPEZ ZORRO,Yopal,Damas,10K Abierta (15-39),1:22:54,8:17 Min/km
+586,317,DANIELA ABRIL,Yopal,Damas,10K Abierta (15-39),1:22:57,8:17 Min/km
+587,1120,BENJAMIN THOMAS DRAPER,Londres,Hombres,21K Abierta (15-39),1:22:57,3:57 Min/km
+588,425,HANNAH LUCIA VEGA LOPEZ,Yopal,Damas,10K Abierta (15-39),1:23:07,8:18 Min/km
+589,510,ROCIO CASTRO PEREZ,Aguazul,Damas,10K Abierta (15-39),1:23:21,8:20 Min/km
+590,589,ALEXANDER ESPINOSA,Aguazul,Hombres,10K Master A (40-50),1:23:25,8:20 Min/km
+591,445,JULIO ANDRÉS SANÍN ORTÍZ,Cajica,Hombres,10K Master B (51+),1:23:31,8:21 Min/km
+592,422,GINA BARRIOS,Bogotá,Damas,10K Abierta (15-39),1:23:33,8:21 Min/km
+593,389,WILMAR LEONARDO BEJARANO MARTINEZ,Monterrey,Hombres,10K Abierta (15-39),1:23:33,8:21 Min/km
+594,481,KAREN YULIANA SÁNCHEZ VELANDIA,Monterrey,Damas,10K Abierta (15-39),1:23:41,8:22 Min/km
+595,577,BLANCA MARTÍNEZ RAMOS,Yopal,Damas,10K Master A (40-50),1:24:10,8:25 Min/km
+596,401,MIGUEL ÁNGEL CRISTIANO DURAN,Yopal,Hombres,10K Abierta (15-39),1:24:15,8:25 Min/km
+597,1221,LARRI FABRICIO CELY CRISTANCHO,Duitama,Hombres,21K Abierta (15-39),1:24:22,4:01 Min/km
+598,404,MICHELLE VANESSA GALINDO POLANÍA,Monterrey,Damas,10K Abierta (15-39),1:24:23,8:26 Min/km
+599,1166,GINARY FERNANDA CAMARGO TRIANA,Duitama,Damas,21K Abierta (15-39),1:24:29,4:01 Min/km
+600,538,DIANA PATRICIA RONDON GALLEGO,Yopal,Damas,10K Master A (40-50),1:24:30,8:27 Min/km
+601,487,FRANCY YULIETH CASTRO RODRIGUEZ,Aguazul,Damas,10K Master A (40-50),1:24:35,8:27 Min/km
+602,520,PAULA PRECIADO,Sogamoso,Damas,10K Abierta (15-39),1:24:38,8:27 Min/km
+603,1303,LAURA ROJAS CLAVIJO,Paipa,Damas,21K Abierta (15-39),1:24:41,4:01 Min/km
+604,304,NÉSTOR ARMANDO CHAPARRO,Sogamoso,Hombres,10K Abierta (15-39),1:24:43,8:28 Min/km
+605,634,DIANA PATRICIA VARGAS RUSSI,Yopal,Damas,10K Abierta (15-39),1:24:45,8:28 Min/km
+606,462,JUAN DAVID PATIÑO ESPINOSA,Yopal,Hombres,10K Abierta (15-39),1:24:46,8:28 Min/km
+607,676,YAIRA MEDINA VEGA,Aguazul,Damas,10K Abierta (15-39),1:24:46,8:28 Min/km
+608,573,ERIKA MARYELY MOLANO GOMEZ,Sogamoso,Damas,10K Abierta (15-39),1:25:06,8:30 Min/km
+609,435,ORLANDO RODRÍGUEZ ALFONSO,Tauramena,Hombres,10K Abierta (15-39),1:25:16,8:31 Min/km
+610,1294,JOSÉ NORBEY GIRALDO CORREDOR,Cajamarca,Hombres,21K Master B (51+),1:25:22,4:03 Min/km
+611,669,TANIA DEL PILAR QUINTERO ARGUELLO,Villavicencio,Damas,10K Abierta (15-39),1:25:22,8:32 Min/km
+612,495,LAURA QUINTERO,Restrepo,Damas,10K Abierta (15-39),1:25:25,8:32 Min/km
+613,416,LIGIA ENID MARTINEZ AVILA,Monterrey,Damas,10K Master A (40-50),1:25:32,8:33 Min/km
+614,1271,VINCENT BICHON,Villanueva,Hombres,21K Master A (40-50),1:25:34,4:04 Min/km
+615,1125,BRAYAN SANTIAGO PLAZAS TENZA,Sogamoso,Hombres,21K Abierta (15-39),1:25:59,4:05 Min/km
+616,524,JOHANA PATRICIA BERNAL MELO,Yopal,Damas,10K Abierta (15-39),1:26:07,8:36 Min/km
+617,453,LEIDY YULIETH PÉREZ GARCÍA,Yopal,Damas,10K Abierta (15-39),1:26:09,8:36 Min/km
+618,356,PAULA ANDREA PÉREZ BARRERA,Aguazul,Damas,10K Abierta (15-39),1:26:20,8:38 Min/km
+619,334,DANIEL BARRERA AVELLA,Aguazul,Hombres,10K Abierta (15-39),1:26:25,8:38 Min/km
+620,685,LUIS FELIPE DURAN TORRES,Duitama,Hombres,21K Abierta (15-39),1:27:18,4:09 Min/km
+621,1107,ALVARO VEGA,Duitama,Hombres,21K Master A (40-50),1:27:19,4:09 Min/km
+622,403,MILDRED PEREZ BOHORQUEZ,Monterrey,Damas,10K Abierta (15-39),1:27:33,8:45 Min/km
+623,559,MARIA FERNANDA SALCEDO MANRIQUE,Aguazul,Damas,10K Abierta (15-39),1:27:55,8:47 Min/km
+624,309,LEYDI YIZETH MOLANO GONZÁLEZ,Villa del Rio,Damas,10K Abierta (15-39),1:28:08,8:48 Min/km
+625,585,HAIDER ACEVEDO,Aguazul,Hombres,10K Abierta (15-39),1:28:09,8:48 Min/km
+626,482,LAURA KATERYNE SIERRA CHAPARRO,Aguazul,Damas,10K Abierta (15-39),1:28:19,8:49 Min/km
+627,607,DIEGO RODRÍGUEZ,Villanueva,Hombres,10K Abierta (15-39),1:28:58,8:53 Min/km
+628,388,BRENDA ZURANY AREVALO VALDERRAMA,Aguazul,Damas,10K Abierta (15-39),1:29:32,8:57 Min/km
+629,592,CRISTIAN FRANCISCO OTERO CARDENAS,Yopal,Hombres,10K Abierta (15-39),1:29:33,8:57 Min/km
+630,663,MARIA GABRIELLA ACEVEDO VARGAS,Yopal,Damas,10K Abierta (15-39),1:29:40,8:58 Min/km
+631,1219,KAREN LIZETH SILVA PEREZ,Yopal,Damas,21K Abierta (15-39),1:29:50,4:16 Min/km
+632,1246,NELSON EDGAR VIANCHA BOHÓRQUEZ,Sogamoso,Hombres,21K Master B (51+),1:29:56,4:16 Min/km
+633,1195,JONATHAN JIMÉNEZ ADAN,Aguazul,Hombres,21K Abierta (15-39),1:30:51,4:19 Min/km
+634,1105,ALEJANDRA RAMOS,Yopal,Damas,21K Abierta (15-39),1:31:29,4:21 Min/km
+635,1302,JONATHAN DURAN,Yopal,Hombres,21K Abierta (15-39),1:31:45,4:22 Min/km
+636,1126,BRIAN ESTEBAN GONZÁLEZ CORREDOR,Yopal,Hombres,21K Abierta (15-39),1:31:45,4:22 Min/km
+637,605,JOHANNA MARCELA CIRO CRUZ,Aguazul,Damas,10K Abierta (15-39),1:31:58,9:11 Min/km
+638,362,MARISOL BERMÚDEZ RAMÍREZ,Aguazul,Damas,10K Master A (40-50),1:33:21,9:20 Min/km
+639,1100,ADRIANA PRADA MORALES,PAZ DE ARIPORO,Damas,21K Abierta (15-39),1:33:22,4:26 Min/km
+640,618,SARA SOFÍA CRUZ NIÑO,Yopal,Damas,10K Abierta (15-39),1:33:27,9:20 Min/km
+641,1200,JOSE ARMANDO SIMBAQUEBA GUTIERREZ,Yopal,Hombres,21K Master A (40-50),1:33:53,4:28 Min/km
+642,1220,LADY PATRICIA MOJICA GONZALEZ,Bogotá,Damas,21K Master A (40-50),1:34:21,4:29 Min/km
+643,393,CAROLINA GARZON RODRIGUEZ,Yopal,Damas,10K Abierta (15-39),1:35:25,9:32 Min/km
+644,1171,HERNANDO GOMEZ ALBARRACIN,Duitama,Hombres,21K Master A (40-50),1:35:26,4:32 Min/km
+645,398,HECTOR FAVIO MAYOR SANCHEZ,Yopal,Hombres,10K Master A (40-50),1:35:30,9:33 Min/km
+646,303,SARA ESTEFANIA DIMAS TORRES,Aguazul,Damas,10K Abierta (15-39),1:35:37,9:33 Min/km
+647,1243,MILTON ARLEY SILVA LOPEZ,Yopal,Hombres,21K Master A (40-50),1:36:14,4:34 Min/km
+648,1237,MANUEL MOISSONNIER,Bogotá,Hombres,21K Master A (40-50),1:36:22,4:35 Min/km
+649,421,ANGIE LIZETH MARTINEZ PAEZ,Yopal,Damas,10K Abierta (15-39),1:36:26,9:38 Min/km
+650,477,CRISTIAN FERNEY BENAVIDES VILLAMIZAR,Villanueva,Hombres,10K Abierta (15-39),1:36:52,9:41 Min/km
+651,502,HERLYN GABRIELA HERNANDEZ GALVAN,Aguazul,Damas,10K Abierta (15-39),1:36:54,9:41 Min/km
+652,1248,NOHRA YANNETH RINCÓN PACHECO,PAIPA,Damas,21K Master B (51+),1:37:35,4:38 Min/km
+653,1186,JHIWELL ALEXANDER SARMIENTO DOMINGUEZ,Paz de Ariporo,Hombres,21K Abierta (15-39),1:37:46,4:39 Min/km
+654,1194,JOHN SAMHIR MUNERA ALVAREZ,Yopal,Hombres,21K Master A (40-50),1:38:03,4:40 Min/km
+655,459,HUGO ALEXANDER LINARES CARDENAS,GACHETA,Hombres,10K Abierta (15-39),1:38:17,9:49 Min/km
+656,468,BRENDA INFANTE SALCEDO,Yopal,Damas,10K Abierta (15-39),1:38:21,9:50 Min/km
+657,583,JOHN ALEXANDER RIVERO CAMARGO,Yopal,Hombres,10K Master A (40-50),1:38:24,9:50 Min/km
+658,423,JHON FREDY CASALLAS PINZON,Yopal,Hombres,21K Abierta (15-39),1:38:35,4:41 Min/km
+659,614,GABRIEL PERALTA RODRÍGUEZ,Aguazul,Hombres,21K Master A (40-50),1:38:59,4:42 Min/km
+660,1216,JULIO CESAR VARGAS,Yopal,Hombres,21K Master B (51+),1:39:11,4:43 Min/km
+661,471,LEIDY LORENA MESA URRUTIA,Aguazul,Damas,10K Abierta (15-39),1:39:17,9:55 Min/km
+662,349,ELENA NIÑO,Aguazul,Damas,10K Abierta (15-39),1:39:23,9:56 Min/km
+663,1158,ELIECER BLANCO OLIVEROS,Yopal,Hombres,21K Master B (51+),1:39:24,4:44 Min/km
+664,1262,SALVADOR MORA MORA,Tunja,Hombres,21K Master B (51+),1:39:26,4:44 Min/km
+665,1235,LUZ MARINA ROA GALINDO,Bogotá,Damas,21K Master B (51+),1:39:38,4:44 Min/km
+666,1256,PAOLA CRISTIANO,Yopal,Damas,21K Abierta (15-39),1:40:07,4:46 Min/km
+667,683,LAURA SOFIA JIMENEZ ALVAREZ,Aguazul,Damas,10K Abierta (15-39),1:41:28,10:08 Min/km
+668,682,DAVID MOZKOZO,Aguazul,Hombres,10K Abierta (15-39),1:41:34,10:09 Min/km
+669,1156,EDWIN GIOHANY BURGOS GABANZO,Aguazul,Hombres,21K Master A (40-50),1:41:55,4:51 Min/km
+670,1201,JOSÉ EDUARDO MORA MORA,Tunja,Hombres,21K Master A (40-50),1:42:06,4:51 Min/km
+671,1177,ALEXANDER CASTIBLANCO CASAS,Aguazul,Hombres,21K Abierta (15-39),1:42:12,4:52 Min/km
+672,1133,CRISTIAN CAMILO CUCHIMBA ALVARADO,Yopal,Hombres,21K Abierta (15-39),1:42:16,4:52 Min/km
+673,1252,ONOFRE ROZO REYES,Armenia,Hombres,21K Master B (51+),1:42:16,4:52 Min/km
+674,1268,TOMAS TORRES,Aguazul,Hombres,21K Master A (40-50),1:42:47,4:53 Min/km
+675,1181,JAVIER ESTEBAN ARGOTY ORTEGON,Guamal,Hombres,21K Abierta (15-39),1:43:08,4:54 Min/km
+676,1260,RONALD GERARDO VARGAS CASTAÑEDA,Villanueva,Hombres,21K Abierta (15-39),1:43:11,4:54 Min/km
+677,1193,JOHN JAIRO TIRADO CORREA,Villanueva,Hombres,21K Master B (51+),1:43:41,4:56 Min/km
+678,1233,LUIS GUILLERMO VERDUGO CUBIDES,Aguazul,Hombres,21K Master A (40-50),1:44:19,4:58 Min/km
+679,1132,CRISTIAN MORA,Monterrey,Hombres,21K Abierta (15-39),1:44:26,4:58 Min/km
+680,1167,HAROLD STIVEN IBICA GOMEZ,Aguazul,Hombres,21K Abierta (15-39),1:44:40,4:59 Min/km
+681,1124,BRAYAN LEONARDO MOLANO DOMÍNGUEZ,Tunja,Hombres,21K Abierta (15-39),1:44:55,4:59 Min/km
+682,1264,SAÚL AMAYA MATEUS,Bogotá,Hombres,21K Master A (40-50),1:46:23,5:03 Min/km
+683,1128,CARLOS SAÚL AMAYA TORRES,Facatativá,Hombres,21K Abierta (15-39),1:46:25,5:04 Min/km
+684,1270,VIANEY CASTAÑEDA URREGO,Bogotá,Damas,21K Abierta (15-39),1:46:45,5:05 Min/km
+685,1205,JUAN CAMILO PEREZ,Aguazul,Hombres,21K Master B (51+),1:47:43,5:07 Min/km
+686,1317,ORSON WHITEHOUSE,Pensilvania,Hombres,21K Abierta (15-39),1:48:11,5:09 Min/km
+687,1123,BLADIMIR MILLÁN GUZMÁN,Yopal,Hombres,21K Abierta (15-39),1:48:16,5:09 Min/km
+688,1183,JEFERSSON NICOLAS MORENO ARANGUREN,Aguazul,Hombres,21K Abierta (15-39),1:48:49,5:10 Min/km
+689,1157,ELENNY SUAREZ RODRIGUEZ,Yopal,Damas,21K Abierta (15-39),1:49:03,5:11 Min/km
+690,1190,JHON FREDDY SOLER MARTINEZ,Mani,Hombres,21K Abierta (15-39),1:49:04,5:11 Min/km
+691,1250,OLMAN ADRIAN VELASQUEZ GARCIA,Yopal,Hombres,21K Master A (40-50),1:49:05,5:11 Min/km
+692,1217,JULIO CÉSAR VELASCO CASTRO,Yopal,Hombres,21K Abierta (15-39),1:52:02,5:20 Min/km
+693,1191,JIMMY ALEXANDER CORREA BOCAREJO,Rionegro,Hombres,21K Master A (40-50),1:52:04,5:20 Min/km
+694,1165,GERARDO MONTOYA,Yopal,Hombres,21K Abierta (15-39),1:52:05,5:20 Min/km
+695,1129,CATALINA FORERO CASTAÑO,Mani,Damas,21K Abierta (15-39),1:52:31,5:21 Min/km
+696,1137,DANIEL GONZALEZ,Yopal,Hombres,21K Abierta (15-39),1:53:21,5:23 Min/km
+697,1307,MARCO ALEXANDER HEREDIA CASTAÑEDA,Aguazul,Hombres,21K Abierta (15-39),1:53:24,5:24 Min/km
+698,1153,EDUARDO YAÑEZ,Cúcuta,Hombres,21K Abierta (15-39),1:53:25,5:24 Min/km
+699,322,MARIEL SELENA BAEZ TINJACA,Yopal,Damas,21K Abierta (15-39),1:55:51,5:31 Min/km
+700,1213,JUAN SEBASTIAN ZARAMA,Aguazul,Hombres,21K Abierta (15-39),1:57:08,5:34 Min/km
+701,1136,DAGOBERTO AMEZQUITA RINCON,Yopal,Hombres,21K Abierta (15-39),1:58:15,5:37 Min/km
+702,1304,JUAN ANGEL RINCON RINCÓN,Yopal,Hombres,21K Abierta (15-39),1:58:17,5:37 Min/km
+703,1118,ANIBAL ALEXIS ARGEL ANAYA,Yopal,Hombres,21K Master A (40-50),1:58:30,5:38 Min/km
+704,1199,JOSE ALFREDO MARTINEZ CARDENAS,Duitama,Hombres,21K Master B (51+),1:58:38,5:38 Min/km
+705,1225,LEIDY FUENTES MORANTES,Belén,Damas,21K Abierta (15-39),1:58:48,5:39 Min/km
+706,1187,JHON ZARAMA,Aguazul,Hombres,21K Master B (51+),1:59:49,5:42 Min/km
+707,1265,SAVIL DANIEL MORENO GOMEZ,Yopal,Hombres,21K Abierta (15-39),2:00:02,5:42 Min/km
+708,1116,ANDRÉS SANTIAGO VESCANCE GARRIDO,Yopal,Hombres,21K Abierta (15-39),2:00:02,5:42 Min/km
+709,1290,DIEGO FERNANDO MARIÑO,Yopal,Hombres,21K Master A (40-50),2:00:14,5:43 Min/km
+710,1236,LUZ YANIRA LESMES CASTILLO,Yopal,Damas,21K Abierta (15-39),2:00:33,5:44 Min/km
+711,1297,MARCO FIDEL SUAREZ MARTINEZ,YOPAL,Hombres,21K Master B (51+),2:01:05,5:45 Min/km
+712,1229,LINA MARIA MEDINA DURAN,Bogotá,Damas,21K Abierta (15-39),2:01:11,5:46 Min/km
+713,1231,LUIS ALEJANDRO ESPINEL VANEGAS,Aguazul,Hombres,21K Abierta (15-39),2:01:26,5:46 Min/km
+714,1143,DIANA MILENA TALERO PINEDA,Duitama,Damas,21K Master A (40-50),2:01:37,5:47 Min/km
+715,1206,JUAN CARLOS LOZANO SIERRA,Yopal,Hombres,21K Master A (40-50),2:01:38,5:47 Min/km
+716,1316,DAVID FERNANDO CAMARGO CHAPARRO,Iza,Hombres,21K Master A (40-50),2:01:41,5:47 Min/km
+717,1196,JORGE LUIS OCHOA PINZON,Yopal,Hombres,21K Master B (51+),2:01:52,5:48 Min/km
+718,1228,LEÓNIDAS BERDUGO CELI,Aguazul,Hombres,21K Master B (51+),2:01:57,5:48 Min/km
+719,1197,JOSE DIAZ,Yopal,Hombres,21K Master A (40-50),2:02:21,5:49 Min/km
+720,1253,OSCAR SOLER,Tunja,Hombres,21K Abierta (15-39),2:02:34,5:50 Min/km
+721,1140,DAVID RICARDO CHAPARRO TRIANA,Yopal,Hombres,21K Abierta (15-39),2:02:42,5:50 Min/km
+722,1266,SEBASTIÁN ANDRÉS ROMERO SILVA,Yopal,Hombres,21K Abierta (15-39),2:03:12,5:52 Min/km
+723,1249,NORBEY ALFONSO SANCHEZ,Villanueva,Hombres,21K Master B (51+),2:03:13,5:52 Min/km
+724,1184,JEISSON ARNOLD ORTIZ DELGADILLO,Yopal,Hombres,21K Abierta (15-39),2:03:22,5:52 Min/km
+725,1102,ALBA Alarcon Niño,Aguazul,Damas,21K Abierta (15-39),2:03:37,5:53 Min/km
+726,1119,AUDELI ESCOBAR CARDOZO,Trinidad,Damas,21K Abierta (15-39),2:04:00,5:54 Min/km
+727,1238,MARÍA JOSÉ MONTOYA RODRIGUEZ,Aguazul,Damas,21K Abierta (15-39),2:04:10,5:54 Min/km
+728,1208,JUAN HERNANDO ZUBIETA HERNANDEZ,Aguazul,Hombres,21K Abierta (15-39),2:04:19,5:55 Min/km
+729,1312,LINA MARIA URIBE RUIZ,Monterrey,Damas,21K Abierta (15-39),2:05:15,5:57 Min/km
+730,1151,EDGAR ENRIQUE MARTÍNEZ CÁRDENAS,Duitama,Hombres,21K Master B (51+),2:05:30,5:58 Min/km
+731,1281,YOLANDA AMAYA ARCHILA,Iza,Damas,21K Master A (40-50),2:05:41,5:59 Min/km
+732,1276,YAMIT JIMENEZ VALBUENA,Aguazul,Hombres,21K Abierta (15-39),2:06:11,6:00 Min/km
+733,1215,JULIANA BARRERA ACOSTA,Aguazul,Damas,21K Abierta (15-39),2:06:14,6:00 Min/km
+734,1147,DIEGO FERNEY TORRES RODRIGUEZ,Yopal,Hombres,21K Master A (40-50),2:07:17,6:03 Min/km
+735,1160,ESNEIDER BAYARDO SANTOS RODRIGUEZ,Yopal,Hombres,21K Abierta (15-39),2:07:17,6:03 Min/km
+736,1161,FABIO NILSON PRECIADO HERNANDEZ,Iza,Hombres,21K Master A (40-50),2:07:31,6:04 Min/km
+737,1109,ANAYIBE BUSTOS LINDARTE,Yopal,Damas,21K Master A (40-50),2:08:17,6:06 Min/km
+738,1142,DIANA MONROY CARRANZA,Yopal,Damas,21K Master A (40-50),2:08:23,6:06 Min/km
+739,1212,JUAN SEBASTIAN RODRIGUEZ AVELLA,Sogamoso,Hombres,21K Abierta (15-39),2:08:41,6:07 Min/km
+740,1106,ALEJANDRO AVILA,Aguazul,Hombres,21K Master B (51+),2:08:44,6:07 Min/km
+741,1295,JUAN ANGEL DIAZ GUERRERO,Yopal,Hombres,21K Abierta (15-39),2:09:18,6:09 Min/km
+742,1175,ISMAEL SANTIAGO DIAZ MARTINES,Aguazul,Hombres,21K Master B (51+),2:10:01,6:11 Min/km
+743,1258,RICHARD DAVID TUMAY BOHÓRQUEZ,Yopal,Hombres,21K Abierta (15-39),2:10:57,6:14 Min/km
+744,1277,YEHISON JAVIER SALAMANCA DÌAZ,Yopal,Hombres,21K Master A (40-50),2:11:21,6:15 Min/km
+745,1163,FREDY ORTÍZ,Bogotá,Hombres,21K Master B (51+),2:11:28,6:15 Min/km
+746,1134,CRISTIAN CAMILO MARTINEZ CHAVARRIA,Aguazul,Hombres,21K Abierta (15-39),2:11:32,6:15 Min/km
+747,1222,LAURA DANIELA IBÁÑEZ OVALLE,Aguazul,Damas,21K Abierta (15-39),2:12:19,6:18 Min/km
+748,1127,CAREN DAYANA VERA MENDEZ,Villanueva,Damas,21K Abierta (15-39),2:12:19,6:18 Min/km
+749,599,DAVID FERNANDO BERNAL PRIETO,Yopal,Hombres,21K Abierta (15-39),2:12:20,6:18 Min/km
+750,1289,ZULY NATALIA LUNA MOSQUERA,Villanueva,Damas,21K Abierta (15-39),2:12:21,6:18 Min/km
+751,1245,NELLY PATRICIA LEGUIZAMON TOVAR,Mani,Damas,21K Abierta (15-39),2:12:36,6:18 Min/km
+752,1210,JUAN PABLO SILVA PEREZ,Aguazul,Hombres,21K Abierta (15-39),2:12:48,6:19 Min/km
+753,1204,JUAN ALEJANDRO SANTANA PÉREZ,Aguazul,Hombres,21K Abierta (15-39),2:12:56,6:19 Min/km
+754,1278,YEISON EDUARDO GUTIERREZ ALARCÓN,Mani,Hombres,21K Abierta (15-39),2:13:05,6:20 Min/km
+755,1115,ANDRES FELIPE CHAPARRO ROMERO,Yopal,Hombres,21K Abierta (15-39),2:13:08,6:20 Min/km
+756,1192,JOAN ALEJANDRO VARGAS CARVAJAL,Aguazul,Hombres,21K Abierta (15-39),2:14:32,6:24 Min/km
+757,1311,DUVIAN DIAZ HERNANDEZ,Aguazul,Hombres,21K Abierta (15-39),2:14:43,6:24 Min/km
+758,1291,EDWAR ESPINEL,Aguazul,Hombres,21K Abierta (15-39),2:15:33,6:27 Min/km
+759,1146,DIEGO ALEJANDRO VELASQUEZ SANCHEZ,Saravena,Hombres,21K Abierta (15-39),2:16:11,6:29 Min/km
+760,1285,YULI GOMEZ,Restrepo,Damas,21K Abierta (15-39),2:16:39,6:30 Min/km
+761,1172,HERNANDO PIRAGAUTA,Aguazul,Hombres,21K Master A (40-50),2:17:06,6:31 Min/km
+762,1145,DIANA ROCIO CARDOZO MONTAÑA,Iza,Damas,21K Abierta (15-39),2:17:31,6:32 Min/km
+763,1305,ERIKA GOYENECHE OTALORA,Yopal,Damas,21K Abierta (15-39),2:17:37,6:33 Min/km
+764,1230,LUIS A. MOJICA GUTIERREZ,Villavicencio,Hombres,21K Master A (40-50),2:18:12,6:34 Min/km
+765,489,DILZA FAISULY VEGA SUSTAMPIRA,Yopal,Damas,21K Abierta (15-39),2:18:16,6:35 Min/km
+766,1130,CÉSAR HUMBERTO BURGOS BURGOS,Tunja,Hombres,21K Master B (51+),2:18:31,6:35 Min/km
+767,1226,LEIDY JOHANA BERDUGO CUBIDES,Aguazul,Damas,21K Abierta (15-39),2:19:06,6:37 Min/km
+768,1131,CRISTHIAN ALEXIS BARRERA CUTA,Yopal,Hombres,21K Abierta (15-39),2:20:02,6:40 Min/km
+769,1232,LUIS CARLOS DIAZ ACEVEDO,Yopal,Hombres,21K Abierta (15-39),2:21:14,6:43 Min/km
+770,1155,EDWIN PARRA,Aguazul,Hombres,21K Abierta (15-39),2:21:22,6:43 Min/km
+771,1141,DEISY SARMIENTO CARREÑO,Saravena,Damas,21K Master A (40-50),2:22:08,6:46 Min/km
+772,1108,ANA GABRIELA Martinez Ortega,Mani,Damas,21K Abierta (15-39),2:22:17,6:46 Min/km
+773,1280,YINNETH XIOMARA ACOSTA BERMÚDEZ,Aguazul,Damas,21K Abierta (15-39),2:22:45,6:47 Min/km
+774,1273,WILLIAM JIMENEZ AGUILAR,VILLAVICENCIO,Hombres,21K Master B (51+),2:23:09,6:49 Min/km
+775,1286,YULIETH MILENA CRUZ MUÑOZ,Aguazul,Damas,21K Abierta (15-39),2:23:35,6:50 Min/km
+776,1242,MIGUEL ANGEL REYES,PAZ DE ARIPORO,Hombres,21K Abierta (15-39),2:23:41,6:50 Min/km
+777,1254,OSCAR RAFAEL SARAZA BRICEÑO,Yopal,Hombres,21K Master A (40-50),2:25:00,6:54 Min/km
+778,1113,ANDRÉS CHÍA,Aguazul,Hombres,21K Abierta (15-39),2:25:36,6:56 Min/km
+779,1111,ANDREA KATHERINE BURGOS GABANZO,Tunja,Damas,21K Abierta (15-39),2:25:37,6:56 Min/km
+780,1185,JESICA YARIMA RAMOS CARVAJAL,Arauca,Damas,21K Abierta (15-39),2:27:22,7:01 Min/km
+781,1269,ULDER NORBEY GONZALEZ MECHE,Yopal,Hombres,21K Abierta (15-39),2:28:39,7:04 Min/km
+782,1182,JAVIER GUILLERMO ROMERO QUIJANO,Aguazul,Hombres,21K Abierta (15-39),2:28:43,7:04 Min/km
+783,1148,DURLEY NIÑO RODRIGUEZ,Aguazul,Damas,21K Abierta (15-39),2:28:44,7:04 Min/km
+784,1207,JUAN DAVID PATIÑO PÁEZ,Bogotá,Hombres,21K Abierta (15-39),2:28:50,7:05 Min/km
+785,1159,ERLIDES VANEGAS,Aguazul,Hombres,21K Master A (40-50),2:29:21,7:06 Min/km
+786,1103,ALDRUAL CARDENAS,Mani,Hombres,21K Master A (40-50),2:29:40,7:07 Min/km
+787,1211,JUAN SEBASTIAN CAMARGO,Yopal,Hombres,21K Abierta (15-39),2:30:11,7:09 Min/km
+788,1168,HECTOR FERNANDO QUINCOZ APONTE,Yopal,Hombres,21K Abierta (15-39),2:30:32,7:10 Min/km
+789,1274,WILMER ORLANDO AMARILLO MARTINEZ,Yopal,Hombres,21K Abierta (15-39),2:30:41,7:10 Min/km
+790,1162,FERNANDO FIGUEREDO RODRÍGUEZ,Bogotá,Hombres,21K Master B (51+),2:31:46,7:13 Min/km
+791,1188,JHON ANDERSON ZARAMA,Aguazul,Hombres,21K Abierta (15-39),2:35:07,7:23 Min/km
+792,569,PAULA ANDREA GRANADOS CANO,Yopal,Damas,21K Abierta (15-39),2:37:19,7:29 Min/km
+793,1251,OMAYRA PLATA BOHORQUEZ,Bogotá,Damas,21K Master B (51+),2:38:12,7:32 Min/km
+794,1309,DANIEL ANTONIO LUENGAZ PÉREZ,Yopal,Hombres,21K Abierta (15-39),2:38:19,7:32 Min/km
+795,1152,EDILMA DEL SOCORRO CARVAJAL VERGARA,Villavicencio,Damas,21K Master B (51+),2:38:35,7:33 Min/km
+796,1223,LAURA SOFIA PARRA LEÓN,Aguazul,Damas,21K Abierta (15-39),2:41:11,7:40 Min/km
+797,1138,DANIELA MINK,Cajica,Damas,21K Abierta (15-39),2:41:15,7:40 Min/km
+798,1117,ANGELICA YULIETH ACOSTA BURGOS,Aguazul,Damas,21K Abierta (15-39),2:43:14,7:46 Min/km
+799,1310,JUAN PABLO HERRERA,Yopal,Hombres,21K Abierta (15-39),2:45:01,7:51 Min/km
+800,1296,LOWIS ALEXANDER IBICA GOMEZ,Aguazul,Hombres,21K Abierta (15-39),2:45:05,7:51 Min/km
+801,1255,OSMANY MIRLEY PUCHE BUSTOS,Yopal,Damas,21K Abierta (15-39),2:45:24,7:52 Min/km
+802,1240,MARLON JULIÁN VACA GUTIÉRREZ,Garagoa,Hombres,21K Abierta (15-39),2:47:20,7:58 Min/km
+803,1267,SINDY HASBLEIDY HUERTAS SÁNCHEZ,Acacias,Damas,21K Abierta (15-39),2:47:20,7:58 Min/km
+804,1135,FELIPE CAMACHO SANDOVAL,Aguazul,Hombres,21K Abierta (15-39),2:48:40,8:01 Min/km
+805,1275,WILSON SABOGAL ACOSTA,Villanueva,Hombres,21K Master A (40-50),2:49:06,8:03 Min/km
+806,1122,BETTY COLMENARES,Villavicencio,Damas,21K Master B (51+),2:49:15,8:03 Min/km
+807,1272,WALTER FERNEY MARIÑO GOYENECHE,Pore,Hombres,21K Master B (51+),2:51:52,8:11 Min/km
+808,1288,ZULMA DORELLY CONSICION CONSICION,Aguazul,Damas,21K Master B (51+),2:53:53,8:16 Min/km
+809,764,Tct Colombia Tct,Tct,Hombres,21K Abierta (15-39),2:56:21,8:23 Min/km
+810,1284,YUBHER ALEJANDRO LEON NUÑEZ,Aguazul,Hombres,21K Abierta (15-39),2:59:42,8:33 Min/km
+811,1209,JUAN JOSE SALCEDO MANRIQUE,Aguazul,Hombres,21K Abierta (15-39),2:59:42,8:33 Min/km
+812,1299,TEODOLINDA CORREDOR ESTEPA,Aguazul,Damas,21K Master B (51+),3:14:38,9:16 Min/km
+        `;
+
+        // El nuevo PDF tiene una columna de Género, por lo que ya no necesitamos inferirlo.
+        // Se elimina la función determinarGenero y la lista de nombresFemeninos.
+        const datosLimpios = rawData.trim().split('\n').map(linea => {
+            const partes = linea.split(',');
+            if (partes.length >= 8) {
+                // Formato: Puesto,Dorsal,Nombre,Ciudad,Genero,Categoria,Tiempo,Ritmo
+                return {
+                    puesto: partes[0].trim(),
+                    dorsal: partes[1].trim(),
+                    nombre: partes[2].trim(),
+                    ciudad: partes[3].trim(),
+                    genero: partes[4].trim() === 'Damas' ? 'Dama' : 'Hombre', // Estandarizar valor
+                    categoria: partes[5].trim(),
+                    tiempo: partes[6].trim(),
+                    ritmo: partes[7].trim()
+                };
+            }
+            return null;
+        }).filter(Boolean); // Filtra cualquier línea que no se pudo procesar
+
+
+        // --- 2. INICIALIZACIÓN DE LA APLICACIÓN ---
+
+        const tablaResultados = document.getElementById('tabla-resultados');
+        const filtroGenero = document.getElementById('filtro-genero');
+        const filtroCategoria = document.getElementById('filtro-categoria');
+        const filtroNombre = document.getElementById('filtro-nombre');
+        const filtroDorsal = document.getElementById('filtro-dorsal');
+        const filtroCiudad = document.getElementById('filtro-ciudad');
+        const filtroOrden = document.getElementById('filtro-orden');
+        const contadorResultados = document.getElementById('contador-resultados');
+        const noResultsDiv = document.getElementById('no-results');
+        const btnReset = document.getElementById('reset-filters');
+
+        let categoriasUnicas = [...new Set(datosLimpios.map(item => item.categoria))].sort();
+        let ciudadesUnicas = [...new Set(datosLimpios.map(item => item.ciudad))].sort();
+
+        // Poblar filtros de categoría y ciudad
+        categoriasUnicas.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            filtroCategoria.appendChild(option);
+        });
+
+        ciudadesUnicas.forEach(ciudad => {
+            const option = document.createElement('option');
+            option.value = ciudad;
+            option.textContent = ciudad;
+            filtroCiudad.appendChild(option);
+        });
+
+        // --- 3. LÓGICA DE RENDERIZADO Y FILTRADO ---
+        
+        function renderizarTabla(datos) {
+            tablaResultados.innerHTML = '';
+            if (datos.length === 0) {
+                noResultsDiv.classList.remove('hidden');
+                contadorResultados.textContent = 'Mostrando 0 resultados.';
+                return;
+            }
+            
+            noResultsDiv.classList.add('hidden');
+            contadorResultados.textContent = `Mostrando ${datos.length} de ${datosLimpios.length} resultados.`;
+
+            datos.forEach(dato => {
+                const tr = document.createElement('tr');
+                tr.className = 'bg-white border-b hover:bg-cyan-50 transition-colors';
+                tr.innerHTML = `
+                    <td data-label="Puesto" class="px-6 py-4 font-bold text-teal-700 whitespace-nowrap">${dato.puestoMostrado}</td>
+                    <td data-label="Dorsal" class="px-6 py-4">${dato.dorsal}</td>
+                    <td data-label="Nombre" class="px-6 py-4">${dato.nombre}</td>
+                    <td data-label="Género" class="px-6 py-4">${dato.genero}</td>
+                    <td data-label="Ciudad" class="px-6 py-4">${dato.ciudad}</td>
+                    <td data-label="Categoría" class="px-6 py-4">${dato.categoria}</td>
+                    <td data-label="Tiempo" class="px-6 py-4">${dato.tiempo}</td>
+                    <td data-label="Ritmo" class="px-6 py-4">${dato.ritmo}</td>
+                `;
+                tablaResultados.appendChild(tr);
+            });
+        }
+
+        function aplicarFiltros() {
+            const genero = filtroGenero.value;
+            const categoria = filtroCategoria.value;
+            const nombre = filtroNombre.value.toLowerCase();
+            const dorsal = filtroDorsal.value.toLowerCase();
+            const ciudad = filtroCiudad.value;
+            const orden = filtroOrden.value;
+
+            let datosFiltrados = datosLimpios.filter(dato => {
+                const matchGenero = genero === 'todos' || dato.genero === genero;
+                const matchCategoria = categoria === 'todas' || dato.categoria === categoria;
+                const matchNombre = !nombre || dato.nombre.toLowerCase().includes(nombre);
+                const matchDorsal = !dorsal || dato.dorsal.toLowerCase().includes(dorsal);
+                const matchCiudad = ciudad === 'todas' || dato.ciudad === ciudad;
+
+                return matchGenero && matchCategoria && matchNombre && matchDorsal && matchCiudad;
+            });
+            
+            datosFiltrados.sort((a, b) => parseInt(a.puesto) - parseInt(b.puesto));
+            
+            if (orden === 'categoria') {
+                const order = ['2k', '5K Abierta (15+)', '10K Abierta (15-39)', '10K Master A (40-50)', '10K Master B (51+)', '21K Abierta (15-39)', '21K Master A (40-50)', '21K Master B (51+)'];
+                datosFiltrados.sort((a, b) => {
+                    const indexA = order.indexOf(a.categoria);
+                    const indexB = order.indexOf(b.categoria);
+
+                    if (indexA !== indexB) {
+                        return indexA - indexB;
+                    }
+                     return parseInt(a.puesto) - parseInt(b.puesto);
+                });
+            }
+
+            let puestoContador = 1;
+            datosFiltrados.forEach(dato => {
+                dato.puestoMostrado = puestoContador++;
+            });
+
+
+            renderizarTabla(datosFiltrados);
+        }
+
+        function resetearFiltros() {
+            filtroGenero.value = 'todos';
+            filtroCategoria.value = 'todas';
+            filtroNombre.value = '';
+            filtroDorsal.value = '';
+            filtroCiudad.value = 'todas';
+            filtroOrden.value = 'puesto';
+            aplicarFiltros();
+        }
+
+        // --- 4. EVENT LISTENERS ---
+        
+        filtroGenero.addEventListener('change', aplicarFiltros);
+        filtroCategoria.addEventListener('change', aplicarFiltros);
+        filtroNombre.addEventListener('input', aplicarFiltros);
+        filtroDorsal.addEventListener('input', aplicarFiltros);
+        filtroCiudad.addEventListener('change', aplicarFiltros);
+        filtroOrden.addEventListener('change', aplicarFiltros);
+        btnReset.addEventListener('click', resetearFiltros);
+        
+        // Renderizado inicial
+        aplicarFiltros();
+    });
+    </script>
+</body>
+</html>
+
